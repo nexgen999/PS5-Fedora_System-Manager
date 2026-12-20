@@ -378,5 +378,7 @@
   "detail.summary": "Summary",
   "detail.version_value": "Version {version}",
   "detail.info_section_sub": "Source, identifier, remote, version and application state",
-  "detail.info_section": "Information"
+  "detail.info_section": "Information",
+  "groups.count_sub": "{installed} installed · {available} to discover",
+  "groups.empty_sub": "No DNF group is offered by your repositories."
 }

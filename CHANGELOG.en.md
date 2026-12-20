@@ -1,5 +1,13 @@
 # Release notes
 
+## 0.5.1 - 2026-12-20
+
+### Readable DNF groups
+
+- **Reading `dnf group list` (dnf5)**: the real output is an `ID / Name / Installed` table. The table is parsed column by column; noise lines ("Repositories loaded.", `ID Name Installed` header, "Groups: 49 (0 installed, 49 available)" summary) are no longer shown as groups.
+- **Display**: only the readable group name appears (no technical ID), sorted alphabetically, with a filter field.
+- **Visual indicator**: green check + "Installed" pill + delete button for an installed group; package icon + "Not installed" pill + "Install" button for an available group.
+
 ## 0.5.2 - 2026-12-20
 
 ### Redesigned application page
