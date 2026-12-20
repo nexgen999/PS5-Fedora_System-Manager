@@ -138,47 +138,105 @@ def _clean_group_name(line: str) -> str:
     return re.sub(r"\s*\((installed|installé|installée)\)\s*$", "", line, flags=re.IGNORECASE).strip()
 
 
+def _split_columns(line: str) -> list[str]:
+    """Decoupe une ligne de tableau dnf5 (colonnes separees par 2 espaces ou tabulation)."""
+    return [col.strip() for col in re.split(r"\t+|\s{2,}", line.strip()) if col.strip()]
+
+
+TRUE_WORDS = ("yes", "true", "1", "oui", "installed", "installé", "installée")
+NOISE_PREFIXES = ("last metadata", "dernière", "repositories loaded", "dépôts chargés", "depots charges")
+
+
+def _is_noise(line: str) -> bool:
+    lowered = line.lower()
+    if not line or lowered in ("done", "terminé", "termine", "fini"):
+        return True
+    if lowered.startswith(NOISE_PREFIXES):
+        return True
+    # Ligne de resume : « Groups: 49 (0 installed, 49 available) ».
+    if re.match(r"^(groups?|environments?|groupes?|environnements?)\s*:\s*\d+", lowered):
+        return True
+    return line.startswith(("=", "-"))
+
+
 def parse_dnf_groups(output: str) -> list[tuple[str, bool]]:
-    """Analyse ``dnf group list`` (dnf4, dnf5, francais ou anglais)."""
+    """Analyse ``dnf group list`` : dnf5 (tableau ID / Name / Installed) et dnf4 (sections)."""
     groups: list[tuple[str, bool]] = []
     seen: set[str] = set()
     section: str | None = None
+    # Colonnes du tableau dnf5 : (index du nom, index de la colonne Installed).
+    table: tuple[int, int | None] | None = None
 
     def push(name: str, installed: bool) -> None:
+        name = name.strip()
         if name and name.lower() not in seen:
             seen.add(name.lower())
             groups.append((name, installed))
 
     for raw in output.splitlines():
         line = raw.strip()
-        if not line or line.startswith("Last metadata") or line.lower().startswith("dernière"):
+        if _is_noise(line):
+            if _is_noise(line) and line.endswith(":"):
+                section = _section_kind(line[:-1])
             continue
-        if line.endswith(":"):
-            section = _section_kind(line[:-1])
-            continue
-        lowered = line.lower()
-        if lowered in ("done", "terminé", "termine", "fini"):
+
+        columns = _split_columns(line)
+        lowered_cols = [col.lower() for col in columns]
+
+        # En-tete du tableau dnf5 : « ID   Name   Installed » (ou « Environment ID ... »).
+        if any("installed" in col or "installé" in col for col in lowered_cols) and any(
+            col == "name" or col == "nom" for col in lowered_cols
+        ):
+            idx_name = next((i for i, col in enumerate(lowered_cols) if col in ("name", "nom")), 1)
+            idx_installed = next(
+                (i for i, col in enumerate(lowered_cols) if "installed" in col or "installé" in col), None
+            )
+            table = (idx_name, idx_installed)
             section = None
             continue
-        if section is None:
+
+        if line.endswith(":"):
+            table = None
+            section = _section_kind(line[:-1])
             continue
-        name = _clean_group_name(line)
-        installed = section == "installed" or lowered.endswith(("(installed)", "(installé)", "(installée)"))
-        push(name, installed)
+
+        if table is not None:
+            idx_name, idx_installed = table
+            if len(columns) == 1:
+                # Nom seul sur sa ligne (sortie sans colonnes).
+                push(_clean_group_name(columns[0]), False)
+                continue
+            name = columns[idx_name] if idx_name < len(columns) else columns[-1]
+            installed = False
+            if idx_installed is not None and idx_installed < len(columns):
+                installed = columns[idx_installed].lower() in TRUE_WORDS
+            elif idx_installed is not None:
+                # Colonne « Installed » collee au nom (alignement irregulier) ;: « Nom   no ».
+                match = re.match(r"^(.*?)\s+(yes|no|oui|non)$", name, flags=re.IGNORECASE)
+                if match:
+                    name = match.group(1)
+                    installed = match.group(2).lower() in ("yes", "oui")
+            push(_clean_group_name(name), installed)
+            continue
+
+        if section is not None:
+            lowered = line.lower()
+            name = _clean_group_name(line)
+            installed = section == "installed" or lowered.endswith(("(installed)", "(installé)", "(installée)"))
+            push(name, installed)
+            continue
 
     if not groups:
-        # Sortie inhabituelle : on garde toutes les lignes utiles comme groupes disponibles.
+        # Dernier recours : lignes indentees qui ressemblent a des noms de groupes.
         for raw in output.splitlines():
+            if not raw[:1].isspace():
+                continue
             line = raw.strip()
-            if (
-                not line
-                or line.endswith(":")
-                or line.startswith(("=", "-", "Last metadata", "Dernière"))
-                or line.lower() in ("done", "terminé", "termine", "fini")
-            ):
+            if _is_noise(line) or line.endswith(":") or len(line) > 80:
                 continue
             push(_clean_group_name(line), False)
-    return groups
+
+    return sorted(groups, key=lambda item: (item[0].lower(), item[0]))
 
 
 def dnf_groups(runner: Runner) -> list[tuple[str, bool]]:

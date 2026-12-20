@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.5.1 - 2026-12-20
+
+### Groupes DNF lisibles
+
+- **Lecture de `dnf group list` (dnf5)** : la sortie réelle est un tableau `ID / Name / Installed`. Le tableau est maintenant analysé colonne par colonne ; les lignes parasites (« Repositories loaded. », en-tête `ID Name Installed`, résumé « Groups: 49 (0 installed, 49 available) ») ne sont plus affichées comme des groupes.
+- **Affichage** : seul le nom lisible du groupe apparaît (plus d'identifiant technique), trié par ordre alphabétique, avec un champ de filtre.
+- **Indicateur visuel** : coche verte + pastille « Installé » + bouton supprimer pour un groupe installé ; icône de paquet + pastille « Non installé » + bouton « Installer » pour un groupe disponible.
+- **Sous-titre** : « X installé(s) · Y à découvrir ».
+
 ## 0.5.0 - 2026-12-20
 
 ### Tout faire sans le terminal : listes, recherches et menus visuels

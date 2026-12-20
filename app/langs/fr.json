@@ -369,5 +369,7 @@
   "search.results": "{count} résultat(s) pour « {term} »",
   "search.installed_pill": "Installé",
   "list.source_col": "Dépôt",
-  "updater.restarting": "Mise à jour terminée : l'application redémarre…"
+  "updater.restarting": "Mise à jour terminée : l'application redémarre…",
+  "groups.count_sub": "{installed} installé(s) · {available} à découvrir",
+  "groups.empty_sub": "Aucun groupe DNF n'est proposé par tes dépôts."
 }

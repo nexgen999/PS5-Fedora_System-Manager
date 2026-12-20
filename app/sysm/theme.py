@@ -146,6 +146,9 @@ button.sysm-hub-card:active {
 .sysm-visual-list {
     background-color: transparent;
 }
+.sysm-group-installed {
+    color: #2ec27e;
+}
 """
 
 

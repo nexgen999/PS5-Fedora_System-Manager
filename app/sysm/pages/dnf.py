@@ -234,39 +234,71 @@ def _installed(window) -> Adw.PreferencesPage:
 
 
 def _groups(window) -> Adw.PreferencesPage:
-    """Liste visuelle des groupes DNF : installer ou désinstaller en un clic."""
+    """Groupes DNF lisibles : nom, pastille Installé / Non installé, filtre et tri alphabetique."""
     page = common.preferences_page()
     groups = packages.dnf_groups(window.runner)
-    group = common.group(T("dnf.g_groups"), T("list.count", count=len(groups)))
+    installed_count = sum(1 for _name, installed in groups if installed)
+    available_count = len(groups) - installed_count
+    description = T("list.count", count=len(groups))
+    if groups:
+        description = T("groups.count_sub", installed=installed_count, available=available_count)
+    group = common.group(T("dnf.g_groups"), description)
     page.add(group)
+
     if not groups:
-        group.add(common.row(T("list.empty"), "", "view-list-symbolic"))
+        group.add(common.empty_state("view-list-symbolic", T("list.empty"), T("groups.empty_sub")))
         return page
-    for name, installed in groups:
-        row = common.row(name, T("state.installed") if installed else T("state.available"), "view-list-symbolic")
-        if installed:
-            row.add_suffix(common.pill(T("state.installed"), "installed"))
-            row.add_suffix(
-                common.suffix_button(
-                    "user-trash-symbolic",
-                    T("action.uninstall"),
-                    lambda target=name: window.run_cmd(
-                        "dnf.group-remove", fixed={"args": target}, confirm=True, refresh=True
-                    ),
+
+    rows: list[tuple[Adw.ActionRow, str]] = []
+
+    def fill(term: str) -> None:
+        for row, _hay in rows:
+            group.remove(row)
+        rows.clear()
+        shown = 0
+        for name, installed in groups:
+            hay = name.lower()
+            if term and term not in hay:
+                continue
+            shown += 1
+            row = Adw.ActionRow()
+            row.set_use_markup(False)
+            row.set_title(name)
+            prefix = Gtk.Image.new_from_icon_name("emblem-ok-symbolic" if installed else "package-x-generic-symbolic")
+            prefix.set_valign(Gtk.Align.CENTER)
+            if installed:
+                prefix.add_css_class("success")
+                prefix.add_css_class("sysm-group-installed")
+            row.add_prefix(prefix)
+            row.add_suffix(common.pill(T("state.installed") if installed else T("state.not_installed"), "installed" if installed else "muted"))
+            if installed:
+                row.add_suffix(
+                    common.suffix_button(
+                        "user-trash-symbolic",
+                        T("action.uninstall"),
+                        lambda target=name: window.run_cmd(
+                            "dnf.group-remove", fixed={"args": target}, confirm=True, refresh=True
+                        ),
+                    )
                 )
-            )
-        else:
-            row.add_suffix(
-                common.text_button(
-                    T("action.install"),
-                    lambda target=name: window.run_cmd("dnf.group-install", fixed={"args": target}, refresh=True),
-                    suggested=True,
+            else:
+                row.add_suffix(
+                    common.text_button(
+                        T("action.install"),
+                        lambda target=name: window.run_cmd("dnf.group-install", fixed={"args": target}, refresh=True),
+                        suggested=True,
+                    )
                 )
-            )
-        group.add(row)
+            group.add(row)
+            rows.append((row, hay))
+        if shown == 0:
+            empty = common.row(T("search.none", term=term), "", "system-search-symbolic")
+            group.add(empty)
+            rows.append((empty, ""))
+
+    _search_header(group, fill)
+    fill("")
     return page
-
-
 
 
 def _available(window) -> Adw.PreferencesPage:

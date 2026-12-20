@@ -369,5 +369,7 @@
   "search.results": "{count} result(s) for \"{term}\"",
   "search.installed_pill": "Installed",
   "list.source_col": "Repository",
-  "updater.restarting": "Update complete: the application restarts…"
+  "updater.restarting": "Update complete: the application restarts…",
+  "groups.count_sub": "{installed} installed · {available} to discover",
+  "groups.empty_sub": "No DNF group is offered by your repositories."
 }
