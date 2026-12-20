@@ -93,6 +93,17 @@ def preferences_page() -> _PrefsBox:
     return _PrefsBox()
 
 
+def search_header(group: Adw.PreferencesGroup, on_change: Callable[[str], None]) -> Gtk.SearchEntry:
+    """Champ de filtre place a droite du titre d'un groupe."""
+    entry = Gtk.SearchEntry(placeholder_text=T("list.filter_placeholder"), max_width_chars=26)
+    entry.connect("search-changed", lambda *_: on_change(entry.get_text().strip().lower()))
+    try:
+        group.set_header_suffix(entry)
+    except AttributeError:  # libadwaita < 1.4
+        pass
+    return entry
+
+
 def group(title: str | None = None, description: str | None = None) -> Adw.PreferencesGroup:
     kwargs: dict[str, str] = {}
     if title:
@@ -438,8 +449,19 @@ def subpage(
     (``window.refresh_current()``).
     """
     if isinstance(content, _PrefsBox):
-        # Meme largeur et memes marges que les pages d'accueil de module.
-        content = scroller(content, 900)
+        # Fil d'Ariane (module › page) puis contenu, meme largeur que les pages d'accueil.
+        crumb = Gtk.Label(label=f"{subtitle}   ›   {title}", xalign=0)
+        crumb.add_css_class("caption")
+        crumb.add_css_class("dim-label")
+        crumb.set_margin_top(14)
+        crumb.set_margin_bottom(2)
+        crumb.set_margin_start(24)
+        crumb.set_margin_end(24)
+        content.set_margin_top(6)
+        wrapper = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        wrapper.append(crumb)
+        wrapper.append(content)
+        content = scroller(wrapper, 900)
     nav_page = page(
         window,
         title,

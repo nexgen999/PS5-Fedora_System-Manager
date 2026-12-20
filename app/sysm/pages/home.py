@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import os
 import platform
+import shutil
+import threading
 from pathlib import Path
 
 import gi
@@ -15,15 +17,50 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 
-from gi.repository import Adw, Gtk  # noqa: E402
+from gi.repository import Adw, GLib, Gtk  # noqa: E402
 
-from .. import i18n, paths, runner as runner_module  # noqa: E402
+from .. import i18n, packages, paths, runner as runner_module  # noqa: E402
 from ..i18n import T  # noqa: E402
 from ..theme import ACCENT_ORDER, ThemeSync  # noqa: E402
 from . import common  # noqa: E402
 
 THEME_MODES = ("system", "light", "dark")
+DENSITIES = ("comfortable", "compact")
 TOOLS = ("dnf", "flatpak", "pacman")
+
+
+def _fmt_size(value: float) -> str:
+    """Taille lisible : Go, Mo, Ko."""
+    for unit in ("o", "Ko", "Mo", "Go", "To"):
+        if value < 1024 or unit == "To":
+            return f"{value:.0f} {unit}" if unit == "o" else f"{value:.1f} {unit}"
+        value /= 1024
+    return f"{value:.1f} To"
+
+
+def _memory_text() -> str:
+    try:
+        info: dict[str, int] = {}
+        for line in Path("/proc/meminfo").read_text(encoding="utf-8").splitlines():
+            parts = line.split()
+            if len(parts) >= 2:
+                info[parts[0].rstrip(":")] = int(parts[1])
+        total = info.get("MemTotal", 0) * 1024
+        available = info.get("MemAvailable", info.get("MemFree", 0)) * 1024
+        used = max(0, total - available)
+        if total <= 0:
+            return "—"
+        return T("home.memory_value", used=_fmt_size(used), total=_fmt_size(total))
+    except (OSError, ValueError):
+        return "—"
+
+
+def _disk_text() -> str:
+    try:
+        usage = shutil.disk_usage("/")
+        return T("home.disk_value", free=_fmt_size(usage.free), total=_fmt_size(usage.total))
+    except OSError:
+        return "—"
 
 
 def _os_name() -> str:
@@ -149,9 +186,13 @@ def _information(window) -> Gtk.Widget:
     )
     common.add(box, about)
 
+    common.add(box, _system_updates_group(window))
+
     state = common.group(T("home.state"), T("home.state_sub"))
     state.add(common.row(T("home.os"), _os_name(), "computer-symbolic"))
     state.add(common.row(T("home.kernel"), platform.release(), "application-x-firmware-symbolic"))
+    state.add(common.row(T("home.disk"), _disk_text(), "drive-harddisk-symbolic"))
+    state.add(common.row(T("home.memory"), _memory_text(), "computer-symbolic"))
     tool_icons = ("system-software-install-symbolic", "application-x-addon-symbolic", "system-run-symbolic")
     for tool, key, icon in zip(TOOLS, ("tool.dnf", "tool.flatpak", "tool.pacman"), tool_icons):
         installed = runner_module.has_tool(tool)
@@ -187,6 +228,8 @@ def _information(window) -> Gtk.Widget:
     )
     common.add(box, quick)
 
+    common.add(box, _activity_group(window))
+
     maintenance = common.group(T("home.maintenance"), T("home.maintenance_sub"))
     uninstall_row = common.row(T("manager.uninstall_app"), T("manager.uninstall_app_sub"), "user-trash-symbolic")
     uninstall_row.add_suffix(
@@ -200,6 +243,100 @@ def _information(window) -> Gtk.Widget:
     maintenance.add(uninstall_row)
     common.add(box, maintenance)
     return box
+
+
+def _system_updates_group(window) -> Adw.PreferencesGroup:
+    """Tableau de bord des mises a jour systeme : compter puis tout installer."""
+    group = common.group(T("home.sys_updates"), T("home.sys_updates_sub"))
+    cached = getattr(window, "system_updates_result", None)
+
+    avail_row = common.row(T("home.sys_available"), "", "software-update-available-symbolic")
+    check_button = common.text_button(T("action.check"), lambda: check())
+    avail_row.add_suffix(check_button)
+    group.add(avail_row)
+
+    all_row = common.row(T("home.sys_update_all"), T("home.sys_update_all_sub"), "folder-download-symbolic")
+    all_row.add_suffix(common.text_button(T("action.update_all"), lambda: update_all(), suggested=True))
+    group.add(all_row)
+
+    def show_counts(dnf_count: int, flatpak_count: int) -> None:
+        total = dnf_count + flatpak_count
+        if total == 0:
+            avail_row.set_subtitle(T("home.sys_up_to_date"))
+        elif dnf_count and flatpak_count:
+            avail_row.set_subtitle(T("home.sys_counts_both", dnf=dnf_count, flatpak=flatpak_count))
+        elif dnf_count:
+            avail_row.set_subtitle(T("home.sys_counts_dnf", dnf=dnf_count))
+        else:
+            avail_row.set_subtitle(T("home.sys_counts_flatpak", flatpak=flatpak_count))
+
+    if cached is not None:
+        show_counts(*cached)
+    else:
+        avail_row.set_subtitle(T("home.sys_not_checked"))
+
+    def check() -> None:
+        avail_row.set_subtitle(T("home.sys_checking"))
+        check_button.set_sensitive(False)
+
+        def worker() -> None:
+            try:
+                counts = packages.system_updates(window.runner)
+            except Exception:  # noqa: BLE001 - outil absent ou sortie illisible
+                counts = None
+            GLib.idle_add(done, counts)
+
+        def done(counts) -> bool:
+            check_button.set_sensitive(True)
+            if counts is None:
+                avail_row.set_subtitle(T("home.sys_check_failed"))
+            else:
+                window.system_updates_result = counts
+                show_counts(*counts)
+            return False
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def update_all() -> None:
+        def worker(runner, journal, report):
+            steps = []
+            if runner_module.has_tool("dnf"):
+                steps.append((["dnf", "upgrade", "-y"], True, "DNF"))
+            if runner_module.has_tool("flatpak"):
+                steps.append((["flatpak", "update", "-y"], False, "Flatpak"))
+            if not steps:
+                return False, T("error.tool_missing", tool="dnf")
+            failed: list[str] = []
+            for index, (argv, root, name) in enumerate(steps):
+                report(index / len(steps), name)
+                result = runner.run(argv, root=root)
+                if not result.ok and not result.cancelled:
+                    failed.append(name)
+            if failed:
+                return False, T("home.sys_update_failed", tools=", ".join(failed))
+            return True, T("home.sys_updated")
+
+        def finished(ok: bool, message: str) -> None:
+            if ok:
+                window._record_activity(T("home.sys_update_all"))
+                window.system_updates_result = (0, 0)
+            window.refresh_current()
+
+        window.run_job(T("home.sys_updating"), worker, on_done=finished)
+
+    return group
+
+
+def _activity_group(window) -> Adw.PreferencesGroup:
+    """Journal des dernieres actions reussies (installer, desinstaller, mettre a jour)."""
+    group = common.group(T("home.activity"), T("home.activity_sub"))
+    entries = list(reversed(getattr(window, "activity", [])[-8:]))
+    if not entries:
+        group.add(common.row(T("home.activity_empty"), T("home.activity_empty_sub"), "document-open-recent-symbolic"))
+        return group
+    for entry in entries:
+        group.add(common.row(str(entry.get("title", "")), str(entry.get("time", "")), "emblem-ok-symbolic"))
+    return group
 
 
 # ------------------------------------------------------------------ mises à jour
@@ -287,6 +424,16 @@ def _appearance_group(window) -> Adw.PreferencesGroup:
         )
     )
     group.add(animations_row)
+
+    density_row = common.row(T("home.density"), T("home.density_sub"))
+    density_row.add_suffix(
+        common.dropdown(
+            [T(f"density.{name}") for name in DENSITIES],
+            _index(DENSITIES, str(window.config.get("density") or "comfortable")),
+            lambda index: window.set_config("density", DENSITIES[index]),
+        )
+    )
+    group.add(density_row)
     return group
 
 

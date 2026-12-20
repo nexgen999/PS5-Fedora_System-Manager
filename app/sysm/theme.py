@@ -166,6 +166,18 @@ button.sysm-hub-card:active {
 .sysm-visual-list {
     background-color: transparent;
 }
+.sysm-compact list row,
+.sysm-compact .sysm-compact-row {
+    padding-top: 4px;
+    padding-bottom: 4px;
+    min-height: 0;
+}
+.sysm-compact .sysm-hero-card {
+    padding: 12px 16px 12px 16px;
+}
+.sysm-compact .sysm-hero-card .sysm-hero-title {
+    font-size: 1.4em;
+}
 .sysm-group-installed {
     color: @success_color;
 }

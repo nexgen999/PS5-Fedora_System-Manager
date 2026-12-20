@@ -35,6 +35,7 @@ class Pkg:
     version: str = ""
     icon: str = ""
     command: str = ""
+    desktop: str = ""
 
 
 @dataclass
@@ -83,11 +84,43 @@ def dnf5(runner: Runner) -> bool:
     return dnf_major(runner) >= 5
 
 
+RPM_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*$")
+
+
+def owner_rpm(runner: Runner, pkg: Pkg) -> str:
+    """Paquet RPM qui fournit une application du menu (source « rpm »)."""
+    if pkg.source != "rpm":
+        return pkg.ident or pkg.name
+    targets: list[str] = []
+    for app in desktop_apps():
+        if (pkg.desktop and app.app_id == pkg.desktop) or (pkg.command and app.command == pkg.command):
+            targets.append(str(app.path))
+            break
+    if pkg.command and pkg.command.startswith("/"):
+        targets.append(pkg.command)
+    if pkg.ident and pkg.ident.startswith("/"):
+        targets.append(pkg.ident)
+    for target in targets:
+        ok, out = runner.capture(["rpm", "-qf", "--qf", "%{NAME}\n", target])
+        if not ok or not out.strip():
+            continue
+        name = out.strip().splitlines()[0].strip()
+        if RPM_NAME_RE.match(name):
+            return name
+    return ""
+
+
 def installed_version(runner: Runner, pkg: Pkg) -> str:
     """Version installee du paquet (RPM, Flatpak, Pacman), ou ``pkg.version``."""
     source = pkg.source
     ident = pkg.ident or pkg.name
-    if source in ("dnf", "rpm"):
+    if source == "rpm":
+        package = owner_rpm(runner, pkg) or ident
+        ok, out = runner.capture(["rpm", "-q", "--qf", "%{VERSION}-%{RELEASE}\n", package])
+        if ok and out.strip():
+            return out.strip().splitlines()[0].strip()
+        return pkg.version
+    if source == "dnf":
         ok, out = runner.capture(["rpm", "-q", "--qf", "%{VERSION}-%{RELEASE}\n", ident])
         if ok and out.strip():
             return out.strip().splitlines()[0].strip()
@@ -706,6 +739,7 @@ def installed_desktop_pkgs() -> list[Pkg]:
                 installed=True,
                 icon=app.icon or (app.app_id if app.source == "flatpak" else ""),
                 command=app.command,
+                desktop=app.app_id,
             )
         )
     return sorted(items, key=lambda pkg: pkg.name.lower())
@@ -835,3 +869,28 @@ def read_flatpak_remotes(runner: Runner) -> list[Remote]:
     if not ok:
         return []
     return parse_flatpak_remotes(out)
+
+
+def system_updates(runner: Runner) -> tuple[int, int]:
+    """Nombre de mises a jour disponibles : (paquets DNF, applications Flatpak)."""
+    dnf_count = 0
+    flatpak_count = 0
+    if has_tool("dnf"):
+        _ok, out = runner.capture(["dnf", "-q", "check-update"])
+        skip = ("last metadata", "dernière", "updating", "mises à jour", "obsoleting", "remplacement",
+                "security", "sécurité", "loading", "chargement", "extra", "obsoleting packages")
+        for raw in out.splitlines():
+            line = raw.strip()
+            if not line or line.lower().startswith(skip):
+                continue
+            parts = line.split()
+            if len(parts) >= 3 and "." in parts[0] and re.search(r"\d", parts[1]):
+                dnf_count += 1
+    if has_tool("flatpak"):
+        ok, out = runner.capture(["flatpak", "remote-ls", "--updates", "--columns=application"])
+        if ok:
+            flatpak_count = len({
+                line.strip() for line in out.splitlines()
+                if line.strip() and " " not in line.strip()
+            })
+    return dnf_count, flatpak_count

@@ -7,7 +7,7 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 
-from gi.repository import Adw, Gtk  # noqa: E402
+from gi.repository import Adw, Gio, Gtk  # noqa: E402
 
 from .. import packages  # noqa: E402
 from ..i18n import T  # noqa: E402
@@ -58,10 +58,56 @@ def _hero(pkg: Pkg, version: str, installed: bool) -> tuple[Gtk.Widget, Gtk.Labe
     return card, state_pill, version_pill
 
 
+def _launch_desktop(window, desktop_id: str) -> None:
+    """Lance une application du menu via son fichier .desktop (sans terminal)."""
+    try:
+        info = Gio.DesktopAppInfo.new(f"{desktop_id}.desktop")
+        if info is None:
+            raise OSError(desktop_id)
+        info.launch([], None)
+        window.journal.emit(f"$ gtk-launch {desktop_id}", "cmd")
+    except Exception as exc:  # noqa: BLE001 - application introuvable ou lancement refuse
+        window.toast(T("error.launch_failed", error=str(exc)))
+
+
+def _launch_row(window, pkg: Pkg) -> Adw.ActionRow:
+    row = common.row(
+        T("detail.launch_app"),
+        f"$ gtk-launch {pkg.desktop}",
+        "media-playback-start-symbolic",
+    )
+    row.add_suffix(
+        common.text_button(T("action.launch"), lambda: _launch_desktop(window, pkg.desktop), suggested=True)
+    )
+    return row
+
+
 def _action_rows(window, pkg: Pkg, installed: bool) -> list[Adw.ActionRow]:
     """Lignes d'action adaptées à la source du paquet et à son état."""
     inst = pkg.ident or pkg.name
     rows: list[Adw.ActionRow] = []
+    if pkg.source in ("rpm", "dnf"):
+        package = packages.owner_rpm(window.runner, pkg) if pkg.source == "rpm" else inst
+        target = package or inst
+        if pkg.source == "rpm":
+            if pkg.desktop:
+                rows.append(_launch_row(window, pkg))
+            if installed:
+                rows.append(
+                    window.cmd_row(
+                        "dnf.upgrade-pkg", fixed={"args": target}, icon="software-update-available-symbolic",
+                        button=T("action.update"),
+                    )
+                )
+                rows.append(
+                    window.cmd_row(
+                        "dnf.remove", fixed={"args": target}, icon="user-trash-symbolic", destructive=True,
+                        confirm=True, button=T("action.uninstall"), refresh=True,
+                    )
+                )
+            rows.append(window.cmd_row("dnf.info", fixed={"args": target}, icon="dialog-information-symbolic"))
+            rows.append(window.cmd_row("dnf.repoquery-files", fixed={"args": target}, icon="text-x-generic-symbolic"))
+            return rows
     if pkg.source == "dnf":
         if not installed:
             rows.append(
@@ -205,6 +251,13 @@ def build(window, pkg: Pkg) -> Adw.NavigationPage:
 
     body.append(_hint())
 
+    holder: dict[str, Adw.NavigationPage] = {}
+
+    def rebuild() -> None:
+        current = holder.get("page")
+        if current is not None and window.nav.get_visible_page() is current:
+            window.nav.replace([build(window, pkg)])
+
     info_button = Gtk.Button(
         icon_name="dialog-information-symbolic",
         tooltip_text=T("detail.info_button"),
@@ -212,10 +265,13 @@ def build(window, pkg: Pkg) -> Adw.NavigationPage:
     )
     info_button.connect("clicked", lambda *_: window.nav.push(build_info(window, pkg)))
 
-    return common.page(
+    nav_page = common.page(
         window,
         pkg.name,
         common.scroller(body),
         common.source_label(pkg.source),
         end_widgets=[info_button],
+        refresh=rebuild,
     )
+    holder["page"] = nav_page
+    return nav_page

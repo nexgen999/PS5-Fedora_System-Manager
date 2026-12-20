@@ -1,5 +1,22 @@
 # Journal des versions
 
+## 0.5.6 - 2026-12-20
+
+### Fiche RPM complète, Accueil enrichi et confort visuel
+
+- **Applications RPM** : la fiche d'une application RPM (issue du menu) affiche maintenant **Lancer** (sans terminal), **Mettre à jour**, **Désinstaller**, fiche et fichiers, comme une application Flatpak. Le paquet RPM est retrouvé automatiquement à partir du fichier `.desktop`.
+- **Après une installation** : la fiche se reconstruit et propose directement **Lancer**.
+- **Filtres** : champ de filtre sur les applications Flatpak installées et les paquets Pacman installés (en plus des paquets et groupes DNF).
+- **Accueil** :
+  - nouvelle carte **Mises à jour système** : bouton **Vérifier** (compte les paquets DNF et applications Flatpak à mettre à jour) et bouton **Tout mettre à jour** (DNF puis Flatpak, avec progression dans le terminal) ;
+  - **État du système** : espace disque libre et mémoire vive utilisée ;
+  - **Activité récente** : les 8 dernières installations, désinstallations et mises à jour réussies, avec la date.
+- **Confort** :
+  - **fil d'Ariane** (« DNF › Groupes de paquets ») en haut des sous-pages ;
+  - réglage **Densité** (Confortable / Compact) dans les réglages ;
+  - bouton **Pourquoi ?** sur le bandeau d'outil manquant (Pacman sur Fedora), avec une explication claire ;
+  - ligne Fallback : la ligne « Lancer l'application » reste disponible pour les applications RPM du menu.
+
 ## 0.5.5 - 2026-12-20
 
 ### Thème clair/sombre fiable et icônes vérifiées

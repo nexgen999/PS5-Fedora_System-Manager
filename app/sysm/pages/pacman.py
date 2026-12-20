@@ -48,7 +48,7 @@ def _remove(window) -> Adw.PreferencesPage:
 
 
 def _installed(window) -> Adw.PreferencesPage:
-    """Liste visuelle des paquets installes, avec bouton Desinstaller."""
+    """Liste visuelle des paquets installes, avec filtre et bouton Desinstaller."""
     page = common.preferences_page()
     pkgs = packages.pacman_installed_pkgs(window.runner)
     group = common.group(T("pacman.g_installed"), T("list.count", count=len(pkgs)))
@@ -56,18 +56,40 @@ def _installed(window) -> Adw.PreferencesPage:
     if not pkgs:
         group.add(common.row(T("list.empty"), "", "package-x-generic-symbolic"))
         return page
-    for pkg in pkgs[:400]:
-        row = common.row(pkg.name, pkg.version, "package-x-generic-symbolic")
-        row.add_suffix(
-            common.suffix_button(
-                "user-trash-symbolic",
-                T("action.uninstall"),
-                lambda target=pkg: window.run_cmd(
-                    "pacman.remove", fixed={"args": target.ident}, confirm=True, refresh=True
-                ),
+
+    rows: list[tuple[Adw.ActionRow, str]] = []
+
+    def fill(term: str) -> None:
+        for row, _hay in rows:
+            group.remove(row)
+        rows.clear()
+        shown = 0
+        for pkg in pkgs:
+            hay = pkg.name.lower()
+            if term and term not in hay:
+                continue
+            if shown >= 400:
+                break
+            shown += 1
+            row = common.row(pkg.name, pkg.version, "package-x-generic-symbolic")
+            row.add_suffix(
+                common.suffix_button(
+                    "user-trash-symbolic",
+                    T("action.uninstall"),
+                    lambda target=pkg: window.run_cmd(
+                        "pacman.remove", fixed={"args": target.ident}, confirm=True, refresh=True
+                    ),
+                )
             )
-        )
-        group.add(row)
+            group.add(row)
+            rows.append((row, hay))
+        if shown == 0:
+            empty = common.row(T("search.none", term=term), "", "system-search-symbolic")
+            group.add(empty)
+            rows.append((empty, ""))
+
+    common.search_header(group, fill)
+    fill("")
     return page
 
 
@@ -168,6 +190,6 @@ def build(window) -> Adw.NavigationPage:
         cards.append((icon, T(title_key), T(sub_key), open_page))
     notices = []
     if not has_tool("pacman"):
-        notices.append(missing_notice("pacman", "Pacman"))
+        notices.append(missing_notice(window, "pacman", "Pacman"))
         notices.append(common.notice("dialog-information-symbolic", T("pacman.fedora_note_title") + " — " + T("pacman.fedora_note")))
     return common.hub_page(window, T("section.pacman"), T("pacman.subtitle"), T("hub.intro"), cards, notices)

@@ -20,11 +20,23 @@ from ..runner import has_tool  # noqa: E402
 from . import common  # noqa: E402
 
 
-def missing_notice(tool: str, what: str) -> Gtk.Widget:
-    return common.notice(
+def missing_notice(window, tool: str, what: str) -> Gtk.Widget:
+    box = common.notice(
         "dialog-warning-symbolic",
         T("error.tool_missing_title") + " — " + T("error.tool_missing_body", tool=tool, what=what),
     )
+    try:
+        button = common.text_button(
+            T("tool.why"),
+            lambda: window.alert(T("tool.missing_help_title", tool=tool), T("tool.missing_help_body", tool=tool)),
+            icon="dialog-information-symbolic",
+        )
+        button.set_valign(Gtk.Align.CENTER)
+        button.set_margin_end(10)
+        box.append(button)
+    except Exception:  # noqa: BLE001 - notice simple si le bouton ne peut pas etre ajoute
+        pass
+    return box
 
 
 def _updates(window) -> Adw.PreferencesPage:
@@ -387,5 +399,5 @@ def build(window) -> Adw.NavigationPage:
             window.push_subpage(T(title_key), T("section.dnf"), builder)
 
         cards.append((icon, T(title_key), T(sub_key), open_page))
-    notices = [] if has_tool("dnf") else [missing_notice("dnf", "DNF")]
+    notices = [] if has_tool("dnf") else [missing_notice(window, "dnf", "DNF")]
     return common.hub_page(window, T("section.dnf"), T("dnf.subtitle"), T("hub.intro"), cards, notices)

@@ -1,5 +1,21 @@
 # Release notes
 
+## 0.5.6 - 2026-12-20
+
+### Complete RPM page, richer Home and visual comfort
+
+- **RPM applications**: a menu RPM application page now shows **Launch** (no terminal), **Update**, **Uninstall**, info and files, like a Flatpak application. The RPM package is found automatically from the `.desktop` file.
+- **After an install**: the page rebuilds and directly offers **Launch**.
+- **Filters**: filter field on installed Flatpak applications and installed Pacman packages (in addition to DNF packages and groups).
+- **Home**:
+  - new **System updates** card: **Check** button (counts DNF packages and Flatpak applications to update) and **Update everything** button (DNF then Flatpak, with progress in the terminal);
+  - **System state**: free disk space and used memory;
+  - **Recent activity**: the last 8 successful installs, removals and updates, with date.
+- **Comfort**:
+  - **breadcrumb** ("DNF › Package groups") at the top of sub-pages;
+  - **Density** setting (Comfortable / Compact) in the settings;
+  - **Why?** button on the missing-tool notice (Pacman on Fedora), with a clear explanation.
+
 ## 0.5.5 - 2026-12-20
 
 ### Reliable light/dark theme and checked icons

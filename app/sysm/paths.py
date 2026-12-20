@@ -51,6 +51,7 @@ def _xdg(name: str, fallback: str) -> Path:
 
 DATA_HOME = _xdg("XDG_DATA_HOME", "~/.local/share") / APP_SLUG
 CONFIG_HOME = _xdg("XDG_CONFIG_HOME", "~/.config") / APP_SLUG
+ACTIVITY_FILE = CONFIG_HOME / "activity.json"
 STATE_HOME = _xdg("XDG_STATE_HOME", "~/.local/state") / APP_SLUG
 CACHE_HOME = _xdg("XDG_CACHE_HOME", "~/.cache") / APP_SLUG
 
@@ -73,6 +74,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "theme": "system",
     "accent": "system",
     "animations": True,
+    "density": "comfortable",
     "terminal_open": True,
     "terminal_width": 430,
     "check_updates": True,

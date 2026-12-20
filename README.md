@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.5.5-3C6EB4" alt="Version 0.5.5">
+  <img src="https://img.shields.io/badge/version-0.5.6-3C6EB4" alt="Version 0.5.6">
   <img src="https://img.shields.io/badge/Fedora-45-51A2DA?logo=fedora&logoColor=white" alt="Fedora 45">
   <img src="https://img.shields.io/badge/GTK4-Libadwaita-4A86CF" alt="GTK4 et Libadwaita">
   <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python">
@@ -53,6 +53,12 @@ terminal, à droite.
 
 - Bandeau : logo Fedora, nom du programme, **version installée**.
 - Trois onglets : **Informations**, **Mises à jour** et **Réglages**.
+- **Mises à jour système** : un bouton **Vérifier** compte les paquets DNF et les
+  applications Flatpak à mettre à jour ; un bouton **Tout mettre à jour** lance DNF
+  puis Flatpak d'affilée, avec la progression dans le terminal.
+- **État du système** : espace disque libre et mémoire vive utilisée.
+- **Activité récente** : les 8 dernières installations, désinstallations et mises à
+  jour réussies, avec la date.
 - Bouton **Vérifier les mises à jour**, bouton **Mettre à jour** l'application, liste
   des nouveautés (**changelog**), lien vers le dépôt, désinstallation.
 - Après une mise à jour réussie, l'application se ferme et redémarre seule avec la
@@ -60,7 +66,8 @@ terminal, à droite.
 - État du système : version de Fedora, noyau, présence de DNF, Flatpak et Pacman.
 - Réglages : thème (**Clair** et **Sombre** forcent le mode même si le bureau est dans
   l'autre thème, **Système** suit le bureau), couleur d'accentuation, animations,
-  langue, terminal ouvert au lancement, vérification au démarrage.
+  **densité** (Confortable / Compact), langue, terminal ouvert au lancement,
+  vérification au démarrage.
 
 ### Applications : recherche en tuiles
 
@@ -76,6 +83,9 @@ terminal, à droite.
     l'application est déjà installée) ;
   - un bouton **ⓘ** à droite de la barre de titre ouvre la sous-page **Informations**
     (source, identifiant, dépôt, version, état).
+  - pour une **application RPM** du menu : **Lancer** (sans terminal), **Mettre à
+    jour**, **Désinstaller**, fiche et fichiers ; le paquet RPM est retrouvé depuis
+    le fichier `.desktop`.
 - Sans recherche, la page affiche les applications déjà installées.
 
 ### DNF
@@ -173,7 +183,10 @@ terminal, à droite.
 - Thème **Clair** / **Sombre** / **Système** : les modes Clair et Sombre forcent le
   thème de l'application, même si le bureau (GNOME, KDE…) est réglé dans l'autre
   thème. Le mode Système suit le bureau.
-- Couleur d'accentuation, animations.
+- Couleur d'accentuation, animations, densité compacte.
+- Fil d'Ariane (« DNF › Groupes de paquets ») en haut des sous-pages, champ de filtre
+  sur les listes installées Flatpak et Pacman, bouton **Pourquoi ?** sur les bandeaux
+  d'outil manquant.
 - Icônes : toutes les icônes viennent du thème standard (Adwaita), sans fond bleu
   autour des icônes des menus.
 

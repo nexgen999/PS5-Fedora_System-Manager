@@ -223,6 +223,8 @@ COMMANDS: tuple[Cmd, ...] = (
        ("flatpak", "info", "--show-permissions", "{args}"), need="flatpak"),
     _c("flatpak.run", "flatpak", "list", "Lancer une application Flatpak",
        "Run a Flatpak application", ("flatpak", "run", "{args}"), need="flatpak"),
+    _c("app.launch", "rpm", "list", "Lancer une application du menu",
+       "Launch a menu application", ("gtk-launch", "{args}"), need="gtk-launch"),
     _c("flatpak.kill", "flatpak", "list", "Arrêter une application Flatpak en cours d'exécution",
        "Stop a running Flatpak application", ("flatpak", "kill", "{args}"), need="flatpak"),
     _c("flatpak.search", "flatpak", "search", "Rechercher une application Flatpak",

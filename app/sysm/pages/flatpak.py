@@ -216,30 +216,53 @@ def _installed(window) -> Adw.PreferencesPage:
     if not installed:
         group.add(common.row(T("list.empty"), "", "application-x-addon-symbolic"))
         return page
-    for app_id, meta in sorted(installed.items(), key=lambda item: item[1]["name"].lower()):
-        subtitle = " · ".join(part for part in (meta.get("version", ""), meta.get("origin", "")) if part)
-        row = Adw.ActionRow()
-        row.set_use_markup(False)
-        row.set_title(meta.get("name") or app_id)
-        row.set_subtitle(subtitle or app_id)
-        row.add_prefix(common.app_icon(app_id, meta.get("name") or app_id, 40))
-        row.add_suffix(
-            common.suffix_button(
-                "media-playback-start-symbolic",
-                T("action.launch"),
-                lambda target=app_id: window.run_cmd("flatpak.run", fixed={"args": target}),
+
+    rows: list[tuple[Adw.ActionRow, str]] = []
+    ordered = sorted(installed.items(), key=lambda item: (item[1].get("name") or item[0]).lower())
+
+    def fill(term: str) -> None:
+        for row, _hay in rows:
+            group.remove(row)
+        rows.clear()
+        shown = 0
+        for app_id, meta in ordered:
+            name = meta.get("name") or app_id
+            hay = f"{name} {app_id}".lower()
+            if term and term not in hay:
+                continue
+            shown += 1
+            subtitle = " · ".join(part for part in (meta.get("version", ""), meta.get("origin", "")) if part)
+            row = Adw.ActionRow()
+            row.set_use_markup(False)
+            row.set_title(name)
+            row.set_subtitle(subtitle or app_id)
+            row.set_activatable(True)
+            row.add_prefix(common.app_icon(app_id, name, 40))
+            row.add_suffix(
+                common.suffix_button(
+                    "media-playback-start-symbolic",
+                    T("action.launch"),
+                    lambda target=app_id: window.run_cmd("flatpak.run", fixed={"args": target}),
+                )
             )
-        )
-        row.add_suffix(
-            common.suffix_button(
-                "user-trash-symbolic",
-                T("action.uninstall"),
-                lambda target=app_id: window.run_cmd(
-                    "flatpak.uninstall", fixed={"args": target}, confirm=True, refresh=True
-                ),
+            row.add_suffix(
+                common.suffix_button(
+                    "user-trash-symbolic",
+                    T("action.uninstall"),
+                    lambda target=app_id: window.run_cmd(
+                        "flatpak.uninstall", fixed={"args": target}, confirm=True, refresh=True
+                    ),
+                )
             )
-        )
-        group.add(row)
+            group.add(row)
+            rows.append((row, hay))
+        if shown == 0:
+            empty = common.row(T("search.none", term=term), "", "system-search-symbolic")
+            group.add(empty)
+            rows.append((empty, ""))
+
+    common.search_header(group, fill)
+    fill("")
     return page
 
 
@@ -261,5 +284,5 @@ def build(window) -> Adw.NavigationPage:
             window.push_subpage(T(title_key), T("section.flatpak"), builder)
 
         cards.append((icon, T(title_key), T(sub_key), open_page))
-    notices = [] if has_tool("flatpak") else [missing_notice("flatpak", "Flatpak")]
+    notices = [] if has_tool("flatpak") else [missing_notice(window, "flatpak", "Flatpak")]
     return common.hub_page(window, T("section.flatpak"), T("flatpak.subtitle"), T("hub.intro"), cards, notices)

@@ -22,12 +22,12 @@ Conventions :
 - [Dépôts](#depôts) — 14 commande(s)
 - [AppImage](#appimage) — 3 commande(s)
 - [Système](#systeme) — 28 commande(s)
-- [RPM](#rpm) — 7 commande(s)
-- [Total](#total) — 118 commande(s)
+- [RPM](#rpm) — 8 commande(s)
+- [Total](#total) — 119 commande(s)
 
 ## Total
 
-**118 commandes** réparties dans 7 modules.
+**119 commandes** réparties dans 7 modules.
 
 ## DNF
 
@@ -301,6 +301,12 @@ Conventions :
 
 
 ## RPM
+
+### Lister et informations
+
+| Commande | Rôle | Note |
+| --- | --- | --- |
+| `gtk-launch {args}` | Lancer une application du menu | Outil requis : `gtk-launch` |
 
 ### Interroger les paquets RPM
 

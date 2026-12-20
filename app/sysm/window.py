@@ -5,7 +5,9 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import json
 import threading
+from datetime import datetime
 from pathlib import Path
 from typing import Callable
 
@@ -60,6 +62,7 @@ class MainWindow(Adw.ApplicationWindow):
             default_height=height,
         )
         self.config = config
+        self.activity: list[dict[str, str]] = self._load_activity()
         self.theme = theme
         self.journal = Journal()
         self.runner = Runner(self.journal)
@@ -105,6 +108,7 @@ class MainWindow(Adw.ApplicationWindow):
         self._sync_terminal_buttons()
         GLib.timeout_add(200, self._place_paned)
         self.connect("map", self._on_map)
+        self.apply_density()
         self.connect("close-request", self._on_window_close)
         if bool(config.get("check_updates", True)):
             self._check_updates_in_background()
@@ -376,6 +380,47 @@ class MainWindow(Adw.ApplicationWindow):
 
     # ------------------------------------------------------------------ actions
 
+    def _load_activity(self) -> list[dict[str, str]]:
+        try:
+            data = json.loads(paths.ACTIVITY_FILE.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return []
+        if not isinstance(data, list):
+            return []
+        return [entry for entry in data if isinstance(entry, dict) and entry.get("title")][-40:]
+
+    def _save_activity(self) -> None:
+        try:
+            paths.ACTIVITY_FILE.parent.mkdir(parents=True, exist_ok=True)
+            paths.ACTIVITY_FILE.write_text(
+                json.dumps(self.activity[-40:], ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+        except OSError:
+            pass
+
+    def _record_activity(self, title: str) -> None:
+        stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
+        self.activity.append({"time": stamp, "title": title})
+        self.activity = self.activity[-40:]
+        self._save_activity()
+
+    def apply_density(self) -> None:
+        """Densite compacte : moins d'espace autour des lignes."""
+        compact = str(self.config.get("density") or "comfortable") == "compact"
+        if compact:
+            self.add_css_class("sysm-compact")
+        else:
+            self.remove_css_class("sysm-compact")
+
+    def alert(self, title: str, body: str) -> None:
+        """Boite d'information simple (sans action destructive)."""
+        try:
+            dialog = Adw.AlertDialog(heading=title, body=body)
+            dialog.add_response("ok", T("action.ok"))
+            dialog.present(self)
+        except AttributeError:  # libadwaita < 1.5
+            self.toast(title)
+
     def toast(self, message: str, timeout: int = 4) -> None:
         if not message:
             return
@@ -482,6 +527,8 @@ class MainWindow(Adw.ApplicationWindow):
         label = cmd.title(i18n.LANG)
 
         def done(result: Result) -> None:
+            if result.ok and _is_activity(cmd_id):
+                self._record_activity(label)
             if refresh:
                 self.refresh_current()
             if on_done is not None:
@@ -739,6 +786,8 @@ class MainWindow(Adw.ApplicationWindow):
         paths.save_config(self.config)
         if key in ("theme", "accent", "animations"):
             self.theme.apply(self.config)
+        elif key == "density":
+            self.apply_density()
         elif key == "terminal_open":
             self.set_terminal_visible(bool(value))
 
@@ -892,3 +941,17 @@ def common_text_button(label: str, callback: Callable, **kwargs) -> Gtk.Button:
     from .pages import common
 
     return common.text_button(label, callback, **kwargs)
+
+
+ACTIVITY_PREFIXES = (
+    "dnf.install", "dnf.reinstall", "dnf.remove", "dnf.upgrade", "dnf.downgrade", "dnf.autoremove",
+    "dnf.distro-sync", "dnf.group-install", "dnf.group-remove",
+    "flatpak.install", "flatpak.uninstall", "flatpak.update", "flatpak.repair", "flatpak.uninstall-unused",
+    "pacman.install", "pacman.remove", "pacman.sync-upgrade", "pacman.upgrade", "pacman.remove-deps",
+    "appimage.remove", "appimage.chmod", "sys.kernel-install",
+)
+
+
+def _is_activity(cmd_id: str) -> bool:
+    """Vrai pour les commandes qui modifient le systeme (journal d'activite)."""
+    return cmd_id.startswith(ACTIVITY_PREFIXES)
