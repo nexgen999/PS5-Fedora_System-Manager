@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.5.3 - 2026-12-20
+
+### Fiches plus claires et AppImage soignée
+
+- **Plus de texte sélectionné au clic** : le titre du bandeau n'est plus sélectionnable. Cliquer sur la fiche ne met plus le titre ni le bandeau en surbrillance.
+- **Bouton information seul** : la section « Informations » est retirée de la page principale. Le bouton ⓘ à droite de la barre de titre ouvre la sous-page « Informations » (bandeau + détails).
+- **Fiche AppImage repensée** : même bandeau coloré que les autres applications (icône, nom, chemin, pastilles AppImage / Exécutable / Raccourci / taille), une seule partie « Gérer l'AppImage », bouton information dans la barre de titre pour le chemin complet, la taille, l'état et le fichier de raccourci.
+
 ## 0.5.1 - 2026-12-20
 
 ### Groupes DNF lisibles

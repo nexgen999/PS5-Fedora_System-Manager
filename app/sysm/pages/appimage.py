@@ -280,34 +280,96 @@ def _tile(info: appimage.AppImageInfo) -> Gtk.FlowBoxChild:
 # ================================================================== page détail
 
 
-def build_detail(window, info: appimage.AppImageInfo) -> Adw.NavigationPage:
-    directory = paths.appimage_dir(window.config)
-    body = common.column(16)
+def _hero(info: appimage.AppImageInfo) -> tuple[Gtk.Widget, Gtk.Label, Gtk.Label, Gtk.Label]:
+    """Bandeau AppImage : icone, nom, chemin et pastilles source / etat / raccourci."""
+    card = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=18)
+    card.add_css_class("sysm-hero-card")
 
-    # ------------------------------------------------------------------- en-tête
-    head = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16, margin_top=18)
-    head.append(common.app_icon(info.icon, info.name, 64))
-    titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True)
-    name = Gtk.Label(label=info.name, xalign=0, wrap=True)
-    name.add_css_class("title-2")
-    titles.append(name)
-    path_label = Gtk.Label(label=str(info.path), xalign=0, wrap=True, selectable=True)
+    holder = Gtk.Box(valign=Gtk.Align.CENTER)
+    holder.add_css_class("sysm-hero-icon")
+    holder.append(common.app_icon(info.icon, info.name, 72))
+    card.append(holder)
+
+    texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, hexpand=True, valign=Gtk.Align.CENTER)
+    title = Gtk.Label(label=info.name, xalign=0, wrap=True, lines=2)
+    title.add_css_class("sysm-hero-title")
+    texts.append(title)
+    path_label = Gtk.Label(label=str(info.path), xalign=0)
     path_label.add_css_class("dim-label")
-    titles.append(path_label)
-    head.append(titles)
-    common.add(body, head, margin=18)
+    path_label.set_ellipsize(Pango.EllipsizeMode.MIDDLE)
+    path_label.set_tooltip_text(str(info.path))
+    texts.append(path_label)
 
-    chips = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8, margin_start=18, margin_end=18)
+    chips = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8, margin_top=4)
     chips.append(common.pill(T("source.appimage")))
     exec_pill = common.pill("", "ok")
     chips.append(exec_pill)
     shortcut_pill = common.pill("")
     chips.append(shortcut_pill)
-    chips.append(Gtk.Box(hexpand=True))
-    common.add(body, chips, margin=0)
+    size_pill = common.pill(appimage.human_size(info.size))
+    chips.append(size_pill)
+    texts.append(chips)
+    card.append(texts)
+    return card, exec_pill, shortcut_pill, size_pill
 
-    # ------------------------------------------------------------------- actions
-    actions = common.group(T("detail.actions"), T("detail.actions_sub"))
+
+def _apply_hero_state(exec_pill: Gtk.Label, shortcut_pill: Gtk.Label, current: appimage.AppImageInfo) -> None:
+    exec_pill.set_label(T("appimage.executable") if current.executable else T("appimage.not_executable"))
+    for css in ("ok", "error"):
+        exec_pill.remove_css_class(css)
+    exec_pill.add_css_class("ok" if current.executable else "error")
+    shortcut_pill.set_label(T("appimage.shortcut_pill") if current.shortcut else T("appimage.no_shortcut_pill"))
+    shortcut_pill.remove_css_class("installed")
+    if current.shortcut:
+        shortcut_pill.add_css_class("installed")
+
+
+def _info_rows(info: appimage.AppImageInfo) -> list[Adw.ActionRow]:
+    rows: list[Adw.ActionRow] = []
+    rows.append(common.row(T("detail.source"), T("source.appimage"), "system-software-install-symbolic"))
+    rows.append(common.row(T("appimage.file_name"), info.path.name, "text-x-generic-symbolic"))
+    rows.append(common.row(T("appimage.path_label"), str(info.path), "folder-symbolic"))
+    rows.append(common.row(T("appimage.size"), appimage.human_size(info.size), "drive-harddisk-symbolic"))
+    rows.append(
+        common.row(
+            T("appimage.state_label"),
+            T("appimage.executable") if info.executable else T("appimage.not_executable"),
+            "emblem-ok-symbolic" if info.executable else "dialog-warning-symbolic",
+        )
+    )
+    rows.append(
+        common.row(
+            T("appimage.shortcut_file"),
+            str(appimage.shortcut_file(info.path)) if info.shortcut else T("appimage.no_shortcut_pill"),
+            "emblem-ok-symbolic" if info.shortcut else "text-x-generic-symbolic",
+        )
+    )
+    return rows
+
+
+def build_detail_info(window, info: appimage.AppImageInfo):
+    """Contenu de la sous-page Informations d'une AppImage."""
+    box = common.preferences_page()
+    card, exec_pill, shortcut_pill, _size_pill = _hero(info)
+    box.add(card)
+    _apply_hero_state(exec_pill, shortcut_pill, info)
+    group = common.group(T("detail.info_sub"), T("appimage.info_sub"))
+    for row in _info_rows(info):
+        group.add(row)
+    box.add(group)
+    return box
+
+
+def build_detail(window, info: appimage.AppImageInfo) -> Adw.NavigationPage:
+    directory = paths.appimage_dir(window.config)
+    body = common.column(16)
+
+    # ------------------------------------------------------------------- bandeau
+    card, exec_pill, shortcut_pill, _size_pill = _hero(info)
+    common.add(body, card, margin=6)
+
+    # ------------------------------------------------------------------- gestion
+    actions = common.group(T("appimage.manage"), T("appimage.manage_sub"))
     path_value = {"path": str(info.path)}
 
     actions.add(
@@ -345,20 +407,12 @@ def build_detail(window, info: appimage.AppImageInfo) -> Adw.NavigationPage:
     )
     common.add(body, actions)
 
-    # ------------------------------------------------------------------- détails
-    details = common.group(T("detail.details"))
-    details.add(common.row(T("detail.source"), T("source.appimage"), "system-software-install-symbolic"))
-    details.add(common.row(T("appimage.file_name"), info.path.name, "text-x-generic-symbolic"))
-    details.add(common.row(T("appimage.size"), appimage.human_size(info.size), "drive-harddisk-symbolic"))
-    details.add(common.row(T("appimage.shortcut_file"), str(appimage.shortcut_file(info.path)), "text-x-generic-symbolic"))
-    common.add(body, details)
-
     hint = Gtk.Label(label=T("detail.terminal_hint"), wrap=True, xalign=0)
     hint.add_css_class("caption")
     hint.add_css_class("dim-label")
-    hint.set_margin_start(22)
-    hint.set_margin_end(22)
-    hint.set_margin_bottom(24)
+    hint.set_margin_start(6)
+    hint.set_margin_end(6)
+    hint.set_margin_top(4)
     body.append(hint)
 
     state = {"info": info}
@@ -372,14 +426,7 @@ def build_detail(window, info: appimage.AppImageInfo) -> Adw.NavigationPage:
         apply_state(fresh)
 
     def apply_state(current: appimage.AppImageInfo) -> None:
-        exec_pill.set_label(T("appimage.executable") if current.executable else T("appimage.not_executable"))
-        for css in ("ok", "error"):
-            exec_pill.remove_css_class(css)
-        exec_pill.add_css_class("ok" if current.executable else "error")
-        shortcut_pill.set_label(T("appimage.shortcut_pill") if current.shortcut else T("appimage.no_shortcut_pill"))
-        shortcut_pill.remove_css_class("installed")
-        if current.shortcut:
-            shortcut_pill.add_css_class("installed")
+        _apply_hero_state(exec_pill, shortcut_pill, current)
         shortcut_button.set_label(T("appimage.shortcut_remove") if current.shortcut else T("appimage.shortcut_create"))
 
     def toggle_shortcut() -> None:
@@ -400,5 +447,24 @@ def build_detail(window, info: appimage.AppImageInfo) -> Adw.NavigationPage:
         window.pop_to_root()
         window.refresh_current()
 
+    def open_info(*_args) -> None:
+        current = state["info"]
+        window.nav.push(
+            common.subpage(
+                window, T("detail.info_title"), current.name, build_detail_info(window, current),
+                builder=lambda w, it=current: build_detail_info(w, it),
+            )
+        )
+
+    info_button = Gtk.Button(
+        icon_name="dialog-information-symbolic",
+        tooltip_text=T("detail.info_button"),
+        valign=Gtk.Align.CENTER,
+    )
+    info_button.connect("clicked", open_info)
+
     apply_state(info)
-    return common.page(window, info.name, common.scroller(body), T("section.appimage"), refresh=refresh)
+    return common.page(
+        window, info.name, common.scroller(body, 900), T("section.appimage"),
+        end_widgets=[info_button], refresh=refresh,
+    )

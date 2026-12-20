@@ -380,5 +380,10 @@
   "detail.info_section_sub": "Source, identifier, remote, version and application state",
   "detail.info_section": "Information",
   "groups.count_sub": "{installed} installed · {available} to discover",
-  "groups.empty_sub": "No DNF group is offered by your repositories."
+  "groups.empty_sub": "No DNF group is offered by your repositories.",
+  "appimage.manage": "Manage the AppImage",
+  "appimage.manage_sub": "Launch, make executable, create a shortcut or delete",
+  "appimage.path_label": "Path",
+  "appimage.state_label": "State",
+  "appimage.info_sub": "Path, size, shortcut and file state"
 }

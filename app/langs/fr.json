@@ -380,5 +380,10 @@
   "detail.info_section_sub": "Source, identifiant, dépôt, version et état de l'application",
   "detail.info_section": "Informations",
   "groups.count_sub": "{installed} installé(s) · {available} à découvrir",
-  "groups.empty_sub": "Aucun groupe DNF n'est proposé par tes dépôts."
+  "groups.empty_sub": "Aucun groupe DNF n'est proposé par tes dépôts.",
+  "appimage.manage": "Gérer l'AppImage",
+  "appimage.manage_sub": "Lancer, rendre exécutable, créer un raccourci ou supprimer",
+  "appimage.path_label": "Chemin",
+  "appimage.state_label": "État",
+  "appimage.info_sub": "Chemin, taille, raccourci et état du fichier"
 }

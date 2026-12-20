@@ -28,7 +28,7 @@ def _hero(pkg: Pkg, version: str, installed: bool) -> tuple[Gtk.Widget, Gtk.Labe
     card.append(holder)
 
     texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, hexpand=True, valign=Gtk.Align.CENTER)
-    title = Gtk.Label(label=pkg.name, xalign=0, wrap=True, selectable=True)
+    title = Gtk.Label(label=pkg.name, xalign=0, wrap=True)
     title.add_css_class("sysm-hero-title")
     texts.append(title)
     if pkg.summary:
@@ -203,11 +203,6 @@ def build(window, pkg: Pkg) -> Adw.NavigationPage:
         manage.add(row)
     common.add(body, manage)
 
-    # -------------------------------------------------------------- informations
-    info = common.group(T("detail.info_section"), T("detail.info_section_sub"))
-    for row in _info_rows(pkg, version, installed):
-        info.add(row)
-    common.add(body, info)
     body.append(_hint())
 
     info_button = Gtk.Button(

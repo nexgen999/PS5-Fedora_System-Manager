@@ -1,5 +1,13 @@
 # Release notes
 
+## 0.5.3 - 2026-12-20
+
+### Clearer pages and polished AppImage page
+
+- **No text selected on click**: the banner title is no longer selectable. Clicking the page no longer highlights the title or the banner.
+- **Information button only**: the "Information" section is removed from the main page. The ⓘ button at the right of the header bar opens the "Information" sub-page (banner + details).
+- **Redesigned AppImage page**: same tinted banner as other applications (icon, name, path, AppImage / Executable / Shortcut / size pills), one "Manage the AppImage" part, information button in the header bar for the full path, size, state and shortcut file.
+
 ## 0.5.1 - 2026-12-20
 
 ### Readable DNF groups
