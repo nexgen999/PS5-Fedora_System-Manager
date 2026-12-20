@@ -1,5 +1,17 @@
 # Release notes
 
+## 0.4.0 - 2026-12-20
+
+### PS5 kernel, visual lists and progress bar
+
+- **Card icons**: white icons on a solid colour badge (clear contrast in light and dark themes).
+- **System > PS5 kernel**: the sub-menu now only offers the Fedora kernel made for the PS5 (fixed address on `PS5-Fedora_Test_Build`). It shows the current kernel, the package address and an "Install" button: download with progress, then `dnf install -y` (root rights). No other kernel/firmware command.
+- **Visual lists**:
+  - DNF > Installed packages: RPM package list with filter, version, summary and an Uninstall button (confirmation).
+  - DNF > Package groups: DNF group list, Install or Uninstall button depending on state.
+  - Flatpak > Installed applications: list with icon, version, remote, Launch button and Uninstall button (confirmation).
+- **Global progress bar**: a strip at the top of the content (bar + task name) stays visible even when the terminal is collapsed; it follows download progress.
+
 ## 0.3.1 - 2026-12-20
 
 ### Clean install and uninstall

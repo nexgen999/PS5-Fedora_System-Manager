@@ -83,6 +83,78 @@ def dnf5(runner: Runner) -> bool:
     return dnf_major(runner) >= 5
 
 
+# ------------------------------------------------------- listes visuelles
+
+
+def installed_rpm_pkgs(runner: Runner) -> list[Pkg]:
+    """Paquets RPM installés (nom, version, résumé) pour la liste visuelle."""
+    ok, out = runner.capture(["rpm", "-qa", "--qf", "%{NAME}\t%{VERSION}-%{RELEASE}\t%{SUMMARY}\n"])
+    items: list[Pkg] = []
+    if ok:
+        for line in out.splitlines():
+            parts = line.split("\t")
+            if len(parts) < 2:
+                continue
+            name = parts[0].strip()
+            if not name:
+                continue
+            items.append(
+                Pkg(
+                    "dnf",
+                    name,
+                    ident=name,
+                    summary=parts[2].strip() if len(parts) > 2 else "",
+                    installed=True,
+                    version=parts[1].strip(),
+                )
+            )
+        return sorted(items, key=lambda pkg: pkg.name.lower())
+    # Repli si rpm n'est pas disponible : dnf list --installed.
+    ok, out = runner.capture(["dnf", "-q", "list", "--installed"])
+    if not ok:
+        return items
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) < 2 or parts[0] in ("Installed", "Installés", "Paquet"):
+            continue
+        name = ARCH_SUFFIX.sub("", parts[0])
+        items.append(Pkg("dnf", name, ident=name, installed=True, version=parts[1]))
+    return sorted(items, key=lambda pkg: pkg.name.lower())
+
+
+def parse_dnf_groups(output: str) -> list[tuple[str, bool]]:
+    """Analyse ``dnf group list`` : [(nom du groupe, installé)]."""
+    groups: list[tuple[str, bool]] = []
+    section: str | None = None
+    for raw in output.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("Last metadata"):
+            continue
+        lowered = line.lower()
+        if line.endswith(":") and ("group" in lowered or "environment" in lowered):
+            section = "installed" if lowered.startswith("installed") else "available"
+            continue
+        if lowered in ("done", "terminé", "termine"):
+            section = None
+            continue
+        if section is None:
+            continue
+        name = re.sub(r"\s*\((installed|installé)\)\s*$", "", line, flags=re.IGNORECASE).strip()
+        if not name:
+            continue
+        installed = section == "installed" or lowered.endswith("(installed)")
+        groups.append((name, installed))
+    return groups
+
+
+def dnf_groups(runner: Runner) -> list[tuple[str, bool]]:
+    """Groupes DNF : installés et disponibles."""
+    ok, out = runner.capture(["dnf", "-q", "group", "list"])
+    if not out.strip():
+        return []
+    return parse_dnf_groups(out)
+
+
 # ------------------------------------------------------- paquets installés
 
 

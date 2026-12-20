@@ -14,6 +14,7 @@ gi.require_version("Adw", "1")
 
 from gi.repository import Adw, Gtk  # noqa: E402
 
+from .. import packages  # noqa: E402
 from ..i18n import T  # noqa: E402
 from ..runner import has_tool  # noqa: E402
 from . import common  # noqa: E402
@@ -174,6 +175,98 @@ def _clean(window) -> Adw.PreferencesPage:
     return page
 
 
+
+
+MAX_ROWS = 400
+
+
+def _search_header(group: Adw.PreferencesGroup, on_change) -> Gtk.SearchEntry:
+    entry = Gtk.SearchEntry(placeholder_text=T("list.filter_placeholder"), max_width_chars=26)
+    entry.connect("search-changed", lambda *_: on_change(entry.get_text().strip().lower()))
+    try:
+        group.set_header_suffix(entry)
+    except AttributeError:  # libadwaita < 1.4
+        pass
+    return entry
+
+
+def _installed(window) -> Adw.PreferencesPage:
+    """Liste visuelle des paquets RPM installés, avec bouton Désinstaller."""
+    page = common.preferences_page()
+    pkgs = packages.installed_rpm_pkgs(window.runner)
+    group = common.group(T("dnf.g_installed"), T("list.count", count=len(pkgs)))
+    page.add(group)
+    if not pkgs:
+        group.add(common.row(T("list.empty"), "", "package-x-generic-symbolic"))
+        return page
+
+    rows: list[tuple[Adw.ActionRow, str]] = []
+
+    def fill(term: str) -> None:
+        for row, _hay in rows:
+            group.remove(row)
+        rows.clear()
+        shown = 0
+        for pkg in pkgs:
+            hay = f"{pkg.name} {pkg.summary}".lower()
+            if term and term not in hay:
+                continue
+            if shown >= MAX_ROWS:
+                break
+            shown += 1
+            subtitle = " · ".join(part for part in (pkg.version, pkg.summary) if part)
+            row = common.row(pkg.name, subtitle, "package-x-generic-symbolic")
+            row.add_suffix(
+                common.suffix_button(
+                    "user-trash-symbolic",
+                    T("action.uninstall"),
+                    lambda target=pkg: window.run_cmd(
+                        "dnf.remove", fixed={"args": target.ident}, confirm=True, refresh=True
+                    ),
+                )
+            )
+            group.add(row)
+            rows.append((row, hay))
+
+    _search_header(group, fill)
+    fill("")
+    return page
+
+
+def _groups(window) -> Adw.PreferencesPage:
+    """Liste visuelle des groupes DNF : installer ou désinstaller en un clic."""
+    page = common.preferences_page()
+    groups = packages.dnf_groups(window.runner)
+    group = common.group(T("dnf.g_groups"), T("list.count", count=len(groups)))
+    page.add(group)
+    if not groups:
+        group.add(common.row(T("list.empty"), "", "view-list-symbolic"))
+        return page
+    for name, installed in groups:
+        row = common.row(name, T("state.installed") if installed else T("state.available"), "view-list-symbolic")
+        if installed:
+            row.add_suffix(common.pill(T("state.installed"), "installed"))
+            row.add_suffix(
+                common.suffix_button(
+                    "user-trash-symbolic",
+                    T("action.uninstall"),
+                    lambda target=name: window.run_cmd(
+                        "dnf.group-remove", fixed={"args": target}, confirm=True, refresh=True
+                    ),
+                )
+            )
+        else:
+            row.add_suffix(
+                common.text_button(
+                    T("action.install"),
+                    lambda target=name: window.run_cmd("dnf.group-install", fixed={"args": target}, refresh=True),
+                    suggested=True,
+                )
+            )
+        group.add(row)
+    return page
+
+
 CATEGORIES: tuple[tuple[str, str, str, object], ...] = (
     ("software-update-available-symbolic", "dnf.g_updates", "dnf.g_updates_sub", _updates),
     ("list-add-symbolic", "dnf.g_install", "dnf.g_install_sub", _install),
@@ -181,6 +274,8 @@ CATEGORIES: tuple[tuple[str, str, str, object], ...] = (
     ("system-search-symbolic", "dnf.g_search", "dnf.g_search_sub", _search),
     ("document-open-recent-symbolic", "dnf.g_history", "dnf.g_history_sub", _history),
     ("edit-clear-all-symbolic", "dnf.g_clean", "dnf.g_clean_sub", _clean),
+    ("package-x-generic-symbolic", "dnf.g_installed", "dnf.g_installed_sub", _installed),
+    ("view-list-symbolic", "dnf.g_groups", "dnf.g_groups_sub", _groups),
 )
 
 

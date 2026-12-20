@@ -4,6 +4,7 @@ heure, nettoyage, noyau et micrologiciel, paquets RPM)."""
 from __future__ import annotations
 
 import platform
+import shlex
 import shutil
 import socket
 
@@ -14,7 +15,9 @@ gi.require_version("Adw", "1")
 
 from gi.repository import Adw, Gtk  # noqa: E402
 
+from .. import net, paths  # noqa: E402
 from ..i18n import T  # noqa: E402
+from ..runner import has_tool  # noqa: E402
 from . import common  # noqa: E402
 
 
@@ -169,16 +172,90 @@ def _clean(window) -> Adw.PreferencesPage:
     return page
 
 
+# Noyau Fedora adapté à la PlayStation 5 : adresse fixe, seul ce paquet est proposé.
+KERNEL_URL = (
+    "https://github.com/nexgen999/PS5-Fedora_Test_Build/releases/download/"
+    "ps5-fedora-kernel-custom/ps5-fedora-kernel-custom.rpm"
+)
+KERNEL_NAME = "ps5-fedora-kernel-custom.rpm"
+
+
+def _install_kernel(window) -> None:
+    """Télécharge le noyau PS5 puis l'installe avec DNF (avec barre de progression)."""
+
+    def worker(runner, journal, report):
+        target_dir = paths.DOWNLOADS_DIR
+        try:
+            target_dir.mkdir(parents=True, exist_ok=True)
+        except OSError as exc:
+            return False, str(exc)
+        target = target_dir / KERNEL_NAME
+        journal.emit(f"$ curl -L -o {shlex.quote(str(target))} {shlex.quote(KERNEL_URL)}", "cmd")
+        journal.emit(T("system.kernel_downloading"), "info")
+
+        def progress(done: int, total: int | None) -> None:
+            if total:
+                report(done / total, f"{done // 1024} Kio / {total // 1024} Kio")
+            else:
+                report(None, f"{done // 1024} Kio")
+
+        try:
+            written = net.download(KERNEL_URL, target, progress=progress)
+        except net.NetError as exc:
+            return False, str(exc)
+        if written <= 0:
+            return False, T("appimage.empty_file")
+        journal.emit(T("system.kernel_installing"), "info")
+        result = runner.run(["dnf", "install", "-y", str(target)], root=True)
+        if not result.ok:
+            return False, result.error or T("toast.failed", code=result.code)
+        return True, T("system.kernel_done")
+
+    window.run_job(T("system.kernel_installing"), worker)
+
+
 def _kernel(window) -> Adw.PreferencesPage:
+    """Noyau PS5 : version actuelle et installation du noyau adapté, uniquement."""
     page = common.preferences_page()
     group = common.group(T("system.g_kernel"), T("system.g_kernel_sub"))
-    group.add(common.row(T("home.kernel"), platform.release(), "application-x-firmware-symbolic"))
-    group.add(window.cmd_row("sys.firmware-refresh", icon="view-refresh-symbolic"))
-    group.add(window.cmd_row("sys.firmware-updates", icon="software-update-available-symbolic"))
-    group.add(window.cmd_row("sys.firmware-update", icon="folder-download-symbolic", confirm=True))
-    group.add(window.cmd_row("sys.initramfs", icon="emblem-system-symbolic", destructive=True, confirm=True))
+
+    group.add(
+        common.row(
+            T("system.kernel_current"),
+            T("system.kernel_current_sub", version=platform.release()),
+            "application-x-firmware-symbolic",
+        )
+    )
+
+    install_row = Adw.ActionRow()
+    install_row.set_use_markup(False)
+    install_row.set_title(T("system.kernel_install"))
+    install_row.set_subtitle(T("system.kernel_install_sub"))
+    install_row.add_prefix(Gtk.Image.new_from_icon_name("folder-download-symbolic"))
+    button = common.text_button(T("action.install"), lambda: _ask_kernel(window), suggested=True)
+    button.set_sensitive(has_tool("dnf"))
+    install_row.add_suffix(button)
+    group.add(install_row)
+
+    url_row = common.row(T("system.kernel_url"), KERNEL_URL, "network-server-symbolic")
+    url_row.set_subtitle_selectable(True)
+    group.add(url_row)
     page.add(group)
+
+    if not has_tool("dnf"):
+        page.add(common.notice("dialog-warning-symbolic", T("error.tool_missing_body", tool="dnf", what="DNF")))
     return page
+
+
+def _ask_kernel(window) -> None:
+    common.confirm(
+        window,
+        T("system.kernel_confirm_title"),
+        T("system.kernel_confirm_body", name=KERNEL_NAME),
+        T("action.install"),
+        lambda: _install_kernel(window),
+        destructive=False,
+    )
 
 
 def _rpm(window) -> Adw.PreferencesPage:

@@ -77,6 +77,10 @@ class MainWindow(Adw.ApplicationWindow):
         self._terminal_width = max(280, min(900, self._terminal_width))
 
         self.spinner = Gtk.Spinner(valign=Gtk.Align.CENTER, visible=False)
+        self.global_bar = Gtk.ProgressBar(visible=False, hexpand=True)
+        self.global_label = Gtk.Label(
+            label="", xalign=0, ellipsize=3, visible=False, css_classes=["caption", "dim-label"]
+        )
         self.terminal_pane = TerminalPane(self)
         self.overlay = Adw.ToastOverlay()
         self.split = Adw.NavigationSplitView()
@@ -154,8 +158,17 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _build_content(self) -> Adw.NavigationPage:
         self.nav = Adw.NavigationView()
+        # Barre de progression visible en haut du contenu, même terminal fermé.
+        self.global_progress = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, visible=False)
+        self.global_progress.add_css_class("sysm-global-progress")
+        self.global_progress.append(self.global_bar)
+        self.global_progress.append(self.global_label)
+        start_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
+        start_box.append(self.global_progress)
+        start_box.append(self.nav)
+        self.nav.set_vexpand(True)
         self.paned = Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL, hexpand=True, vexpand=True)
-        self.paned.set_start_child(self.nav)
+        self.paned.set_start_child(start_box)
         self.paned.set_end_child(self.terminal_pane)
         self.paned.set_resize_start_child(True)
         self.paned.set_shrink_start_child(False)
@@ -371,12 +384,33 @@ class MainWindow(Adw.ApplicationWindow):
             self.set_terminal_visible(True)
         self.spinner.set_visible(True)
         self.spinner.start()
+        # Progression visible hors du terminal : barre + titre de la tâche.
+        self.global_bar.set_fraction(0.0)
+        self.global_label.set_label(title)
+        self.global_bar.set_visible(True)
+        self.global_label.set_visible(True)
+        self.global_progress.set_visible(True)
+        self._pulse_global()
         self.terminal_pane.begin(title)
+
+    def set_global_fraction(self, fraction: float | None) -> None:
+        """0..1 pour un téléchargement, ``None`` = barre indéterminée."""
+        if fraction is None:
+            self.global_bar.pulse()
+            return
+        self.global_bar.set_fraction(max(0.0, min(1.0, float(fraction))))
+
+    def _pulse_global(self) -> bool:
+        if not self.busy:
+            return False
+        self.global_bar.pulse()
+        return True
 
     def _end_task(self, ok: bool) -> None:
         self.busy = False
         self.spinner.stop()
         self.spinner.set_visible(False)
+        self.global_progress.set_visible(False)
         self.terminal_pane.end(ok)
 
     def exec(
@@ -484,6 +518,7 @@ class MainWindow(Adw.ApplicationWindow):
 
         def report(fraction: float | None, text: str | None = None) -> None:
             GLib.idle_add(self.terminal_pane.set_fraction, fraction)
+            GLib.idle_add(self.set_global_fraction, fraction)
             if text:
                 self.journal.emit(text, "info")
 

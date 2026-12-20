@@ -127,16 +127,24 @@ button.sysm-hub-card:hover {
 button.sysm-hub-card:active {
     background-color: alpha(@window_fg_color, 0.12);
 }
-.sysm-hub-icon image {
-    color: @accent_color;
-    -gtk-icon-size: 30px;
-}
 .sysm-hub-icon {
     min-width: 54px;
     min-height: 54px;
     border-radius: 15px;
-    background-color: alpha(@accent_bg_color, 0.16);
-    color: @accent_color;
+    background-color: @accent_bg_color;
+    color: #ffffff;
+}
+.sysm-hub-icon image {
+    color: #ffffff;
+    -gtk-icon-size: 30px;
+}
+.sysm-global-progress {
+    padding: 6px 12px 4px 12px;
+    background-color: alpha(@window_fg_color, 0.03);
+    border-bottom: 1px solid alpha(@window_fg_color, 0.08);
+}
+.sysm-visual-list {
+    background-color: transparent;
 }
 """
 

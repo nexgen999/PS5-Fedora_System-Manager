@@ -201,4 +201,8 @@ class TerminalPane(Gtk.Box):
             self._pulse_source = 0
             return False
         self.progress.pulse()
+        try:
+            self.window.global_bar.pulse()
+        except AttributeError:
+            pass
         return True
