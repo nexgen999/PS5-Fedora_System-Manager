@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
 import threading
 from pathlib import Path
 from typing import Callable
@@ -814,7 +817,40 @@ class MainWindow(Adw.ApplicationWindow):
 
             return updater.apply(runner, progress)
 
-        self.run_job(T("updater.updating"), worker, on_done=lambda _ok, _msg: self.refresh_current())
+        self.run_job(T("updater.updating"), worker, on_done=self._after_update)
+
+    def _after_update(self, ok: bool, _message: str) -> None:
+        """Apres une mise a jour reussie : ferme l'application et la relance."""
+        if not ok:
+            self.refresh_current()
+            return
+        self._restart_app()
+
+    def _restart_app(self) -> None:
+        """Relance System Manager avec les fichiers mis a jour, puis ferme cette fenetre."""
+        launcher = paths.APP_DIR / "ps5-system-manager"
+        commands: list[list[str]] = []
+        if launcher.is_file():
+            commands.append([str(launcher)])
+            commands.append([sys.executable, str(launcher)])
+        public = Path("/usr/local/bin/ps5-system-manager")
+        if public.is_file():
+            commands.append([str(public)])
+        for command in commands:
+            try:
+                subprocess.Popen(
+                    command,
+                    start_new_session=True,
+                    cwd=str(Path.home()),
+                    stdin=subprocess.DEVNULL,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+                )
+                break
+            except OSError:
+                continue
+        self.close()
 
     def confirm_uninstall_self(self) -> None:
         def go() -> None:

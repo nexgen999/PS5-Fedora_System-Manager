@@ -1,5 +1,17 @@
 # Journal des versions
 
+## 0.5.0 - 2026-12-20
+
+### Tout faire sans le terminal : listes, recherches et menus visuels
+
+- **Groupes DNF** : la page affiche maintenant les groupes de `dnf group list` (français ou anglais, dnf4 ou dnf5, avec repli si la sortie est différente). Chaque groupe a un bouton Installer ou une pastille Installé + poubelle.
+- **DNF > Paquets disponibles** : nouveau menu. Tape un nom, appuie sur Entrée : les paquets des dépôts s'affichent avec version, dépôt et bouton Installer.
+- **DNF > Paquets installés** : bouton Actualiser dans la barre de titre et liste mise à jour après chaque désinstallation.
+- **Flatpak > Rechercher une application** : recherche visuelle sur Flathub avec icônes, pastille Installé ou bouton Installer.
+- **Pacman > Paquets installés** et **Pacman > Rechercher un paquet** : listes visuelles avec boutons Désinstaller / Installer.
+- **Largeur commune** : toutes les sous-pages utilisent maintenant la même largeur que les pages d'accueil de module (900 px), au lieu d'une zone plus étroite.
+- **Mise à jour automatique** : après une mise à jour réussie, l'application se ferme et redémarre toute seule avec la nouvelle version.
+
 ## 0.4.0 - 2026-12-20
 
 ### Noyau PS5, listes visuelles et barre de progression

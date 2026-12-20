@@ -40,6 +40,7 @@ def page(
     subtitle: str = "",
     end_widgets: list[Gtk.Widget] | None = None,
     refresh: Callable | None = None,
+    on_refresh: Callable | None = None,
 ) -> Adw.NavigationPage:
     """Page de navigation avec barre de titre : retour, boutons de fenêtre, terminal."""
     toolbar = Adw.ToolbarView()
@@ -57,11 +58,12 @@ def page(
         header.set_title_widget(label)
     if window is not None:
         header.pack_end(window.make_terminal_button())
-    if refresh is not None:
+    header_refresh = on_refresh or refresh
+    if header_refresh is not None:
         refresh_button = Gtk.Button(
             icon_name="view-refresh-symbolic", tooltip_text=T("action.refresh"), valign=Gtk.Align.CENTER
         )
-        refresh_button.connect("clicked", lambda *_: refresh())
+        refresh_button.connect("clicked", lambda *_: header_refresh())
         header.pack_end(refresh_button)
     for widget in end_widgets or []:
         header.pack_end(widget)
@@ -73,8 +75,22 @@ def page(
     return nav_page
 
 
-def preferences_page() -> Adw.PreferencesPage:
-    return Adw.PreferencesPage()
+class _PrefsBox(Gtk.Box):
+    """Conteneur des sous-pages : groupes de reglages dans une largeur commune (900 px)."""
+
+    def __init__(self) -> None:
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=18)
+        self.set_margin_top(18)
+        self.set_margin_bottom(28)
+        self.set_margin_start(18)
+        self.set_margin_end(18)
+
+    def add(self, group: Gtk.Widget) -> None:
+        self.append(group)
+
+
+def preferences_page() -> _PrefsBox:
+    return _PrefsBox()
 
 
 def group(title: str | None = None, description: str | None = None) -> Adw.PreferencesGroup:
@@ -198,7 +214,7 @@ def clamp(content: Gtk.Widget, maximum: int = 820) -> Adw.Clamp:
     return widget
 
 
-def scroller(content: Gtk.Widget, maximum: int = 820) -> Gtk.ScrolledWindow:
+def scroller(content: Gtk.Widget, maximum: int = 900) -> Gtk.ScrolledWindow:
     scrolled = Gtk.ScrolledWindow(vexpand=True, hexpand=True)
     scrolled.set_child(clamp(content, maximum))
     return scrolled
@@ -421,7 +437,17 @@ def subpage(
     Avec ``builder``, la fenêtre peut reconstruire la sous-page après une action
     (``window.refresh_current()``).
     """
-    nav_page = page(window, title, content, subtitle, refresh=refresh)
+    if isinstance(content, _PrefsBox):
+        # Meme largeur et memes marges que les pages d'accueil de module.
+        content = scroller(content, 900)
+    nav_page = page(
+        window,
+        title,
+        content,
+        subtitle,
+        refresh=refresh,
+        on_refresh=(lambda: window.refresh_current()) if builder is not None else None,
+    )
     nav_page.sub_title = title  # type: ignore[attr-defined]
     nav_page.sub_subtitle = subtitle  # type: ignore[attr-defined]
     nav_page.sub_builder = builder  # type: ignore[attr-defined]

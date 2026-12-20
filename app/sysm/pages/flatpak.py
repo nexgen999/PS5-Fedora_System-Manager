@@ -121,28 +121,76 @@ def _listing(window) -> Adw.PreferencesPage:
 
 
 def _search(window) -> Adw.PreferencesPage:
+    """Recherche visuelle sur Flathub : liste + bouton Installer."""
     page = common.preferences_page()
-    group = common.group(T("flatpak.g_search"), T("flatpak.g_search_sub"))
-    group.add(
-        window.arg_row(
-            "flatpak.search",
-            placeholder=T("ph.search_term"),
-            icon="system-search-symbolic",
-            suggested=True,
-            button=T("action.search"),
-            width_chars=24,
-        )
-    )
-    group.add(
-        common.row(
-            T("apps.tile_search_title"),
-            T("apps.tile_search_sub"),
-            "view-grid-symbolic",
-            activatable=True,
-            callback=lambda: window.select_section("apps"),
-        )
-    )
-    page.add(group)
+    top = common.group(T("flatpak.g_search"), T("search.prompt"))
+    entry = Gtk.SearchEntry(placeholder_text=T("search.term_placeholder"), hexpand=True)
+    button = common.text_button(T("action.search"), lambda *_: run_search(), suggested=True, icon="system-search-symbolic")
+    line = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+    line.append(entry)
+    line.append(button)
+    holder_row = Adw.PreferencesRow()
+    holder_row.set_activatable(False)
+    holder_row.set_child(line)
+    top.add(holder_row)
+    page.add(top)
+
+    results_group = common.group(None)
+    page.add(results_group)
+
+    def show(pkgs: list, term: str) -> None:
+        for row in list(getattr(results_group, "_sysm_rows", [])):
+            results_group.remove(row)
+        results_group._sysm_rows = []  # type: ignore[attr-defined]
+        if not pkgs:
+            row = common.row(T("search.none", term=term), "", "system-search-symbolic")
+            results_group.add(row)
+            results_group._sysm_rows.append(row)  # type: ignore[attr-defined]
+            results_group.set_title(T("search.none", term=term))
+            results_group.set_description(None)
+            return
+        results_group.set_title(T("search.results", count=len(pkgs), term=term))
+        results_group.set_description(None)
+        for pkg in pkgs[:200]:
+            row = Adw.ActionRow()
+            row.set_use_markup(False)
+            row.set_title(pkg.name)
+            row.set_subtitle(pkg.summary or pkg.ident)
+            row.add_prefix(common.app_icon(pkg.icon or pkg.ident, pkg.name, 40))
+            if pkg.installed:
+                row.add_suffix(common.pill(T("search.installed_pill"), "installed"))
+            else:
+                row.add_suffix(
+                    common.text_button(
+                        T("action.install"),
+                        lambda target=pkg: window.run_cmd(
+                            "flatpak.install",
+                            fixed={"args": target.ident, "remote": target.remote or "flathub"},
+                        ),
+                        suggested=True,
+                    )
+                )
+            results_group.add(row)
+            results_group._sysm_rows.append(row)  # type: ignore[attr-defined]
+
+    def run_search(*_args) -> None:
+        term = entry.get_text().strip()
+        if not term:
+            entry.grab_focus()
+            return
+        holder: dict[str, list] = {"pkgs": []}
+
+        def worker(runner, journal, report):
+            holder["pkgs"] = packages.search_flatpak(runner, term)
+            return True, ""
+
+        def done(ok: bool, _message: str) -> None:
+            if ok and entry.get_text().strip() == term:
+                show(holder["pkgs"], term)
+
+        window.run_job(T("apps.searching_job", term=term), worker, on_done=done)
+
+    entry.connect("activate", run_search)
     return page
 
 

@@ -193,7 +193,7 @@ def _search_header(group: Adw.PreferencesGroup, on_change) -> Gtk.SearchEntry:
 def _installed(window) -> Adw.PreferencesPage:
     """Liste visuelle des paquets RPM installés, avec bouton Désinstaller."""
     page = common.preferences_page()
-    pkgs = packages.installed_rpm_pkgs(window.runner)
+    pkgs = packages.installed_dnf_pkgs(window.runner)
     group = common.group(T("dnf.g_installed"), T("list.count", count=len(pkgs)))
     page.add(group)
     if not pkgs:
@@ -267,6 +267,74 @@ def _groups(window) -> Adw.PreferencesPage:
     return page
 
 
+
+
+def _available(window) -> Adw.PreferencesPage:
+    """Recherche visuelle dans les paquets disponibles (dnf list --available)."""
+    page = common.preferences_page()
+    top = common.group(T("dnf.g_available"), T("search.prompt"))
+    entry = Gtk.SearchEntry(placeholder_text=T("search.term_placeholder"), hexpand=True)
+    button = common.text_button(T("action.search"), lambda *_: run_search(), suggested=True, icon="system-search-symbolic")
+    line = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+    line.append(entry)
+    line.append(button)
+    holder_row = Adw.PreferencesRow()
+    holder_row.set_activatable(False)
+    holder_row.set_child(line)
+    top.add(holder_row)
+    page.add(top)
+
+    results_group = common.group(None)
+    page.add(results_group)
+
+    def show(pkgs: list, term: str) -> None:
+        for row in list(getattr(results_group, "_sysm_rows", [])):
+            results_group.remove(row)
+        results_group._sysm_rows = []  # type: ignore[attr-defined]
+        if not pkgs:
+            row = common.row(T("search.none", term=term), "", "system-search-symbolic")
+            results_group.add(row)
+            results_group._sysm_rows.append(row)  # type: ignore[attr-defined]
+            results_group.set_title(T("search.none", term=term))
+            results_group.set_description(None)
+            return
+        results_group.set_title(T("search.results", count=len(pkgs), term=term))
+        results_group.set_description(None)
+        for pkg in pkgs[:200]:
+            subtitle = " · ".join(part for part in (pkg.version, pkg.remote) if part)
+            row = common.row(pkg.name, subtitle, "system-software-install-symbolic")
+            row.add_suffix(
+                common.text_button(
+                    T("action.install"),
+                    lambda target=pkg: window.run_cmd("dnf.install", fixed={"args": target.ident}),
+                    suggested=True,
+                )
+            )
+            results_group.add(row)
+            results_group._sysm_rows.append(row)  # type: ignore[attr-defined]
+
+    def run_search(*_args) -> None:
+        term = entry.get_text().strip()
+        if not term:
+            entry.grab_focus()
+            return
+        holder: dict[str, list] = {"pkgs": []}
+
+        def worker(runner, journal, report):
+            holder["pkgs"] = packages.available_dnf(runner, term)
+            return True, ""
+
+        def done(ok: bool, _message: str) -> None:
+            if ok and entry.get_text().strip() == term:
+                show(holder["pkgs"], term)
+
+        window.run_job(T("apps.searching_job", term=term), worker, on_done=done)
+
+    entry.connect("activate", run_search)
+    entry.connect("search-changed", lambda *_: None)
+    return page
+
+
 CATEGORIES: tuple[tuple[str, str, str, object], ...] = (
     ("software-update-available-symbolic", "dnf.g_updates", "dnf.g_updates_sub", _updates),
     ("list-add-symbolic", "dnf.g_install", "dnf.g_install_sub", _install),
@@ -276,6 +344,7 @@ CATEGORIES: tuple[tuple[str, str, str, object], ...] = (
     ("edit-clear-all-symbolic", "dnf.g_clean", "dnf.g_clean_sub", _clean),
     ("package-x-generic-symbolic", "dnf.g_installed", "dnf.g_installed_sub", _installed),
     ("view-list-symbolic", "dnf.g_groups", "dnf.g_groups_sub", _groups),
+    ("dialog-information-symbolic", "dnf.g_available", "dnf.g_available_sub", _available),
 )
 
 
