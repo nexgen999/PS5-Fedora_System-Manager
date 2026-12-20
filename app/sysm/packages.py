@@ -122,37 +122,138 @@ def installed_rpm_pkgs(runner: Runner) -> list[Pkg]:
     return sorted(items, key=lambda pkg: pkg.name.lower())
 
 
+def _section_kind(header: str) -> str | None:
+    """Type de section d'une sortie ``dnf group list`` (installe / disponible)."""
+    lowered = header.lower()
+    if "environment" not in lowered and "group" not in lowered and "groupe" not in lowered:
+        return None
+    if "available" in lowered or "disponible" in lowered:
+        return "available"
+    if "install" in lowered:
+        return "installed"
+    return None
+
+
+def _clean_group_name(line: str) -> str:
+    return re.sub(r"\s*\((installed|installé|installée)\)\s*$", "", line, flags=re.IGNORECASE).strip()
+
+
 def parse_dnf_groups(output: str) -> list[tuple[str, bool]]:
-    """Analyse ``dnf group list`` : [(nom du groupe, installé)]."""
+    """Analyse ``dnf group list`` (dnf4, dnf5, francais ou anglais)."""
     groups: list[tuple[str, bool]] = []
+    seen: set[str] = set()
     section: str | None = None
+
+    def push(name: str, installed: bool) -> None:
+        if name and name.lower() not in seen:
+            seen.add(name.lower())
+            groups.append((name, installed))
+
     for raw in output.splitlines():
         line = raw.strip()
-        if not line or line.startswith("Last metadata"):
+        if not line or line.startswith("Last metadata") or line.lower().startswith("dernière"):
+            continue
+        if line.endswith(":"):
+            section = _section_kind(line[:-1])
             continue
         lowered = line.lower()
-        if line.endswith(":") and ("group" in lowered or "environment" in lowered):
-            section = "installed" if lowered.startswith("installed") else "available"
-            continue
-        if lowered in ("done", "terminé", "termine"):
+        if lowered in ("done", "terminé", "termine", "fini"):
             section = None
             continue
         if section is None:
             continue
-        name = re.sub(r"\s*\((installed|installé)\)\s*$", "", line, flags=re.IGNORECASE).strip()
-        if not name:
-            continue
-        installed = section == "installed" or lowered.endswith("(installed)")
-        groups.append((name, installed))
+        name = _clean_group_name(line)
+        installed = section == "installed" or lowered.endswith(("(installed)", "(installé)", "(installée)"))
+        push(name, installed)
+
+    if not groups:
+        # Sortie inhabituelle : on garde toutes les lignes utiles comme groupes disponibles.
+        for raw in output.splitlines():
+            line = raw.strip()
+            if (
+                not line
+                or line.endswith(":")
+                or line.startswith(("=", "-", "Last metadata", "Dernière"))
+                or line.lower() in ("done", "terminé", "termine", "fini")
+            ):
+                continue
+            push(_clean_group_name(line), False)
     return groups
 
 
 def dnf_groups(runner: Runner) -> list[tuple[str, bool]]:
-    """Groupes DNF : installés et disponibles."""
-    ok, out = runner.capture(["dnf", "-q", "group", "list"])
+    """Groupes DNF : installes et disponibles (sortie brute de ``dnf group list``)."""
+    ok, out = runner.capture(["dnf", "group", "list"])
+    if not out.strip():
+        ok, out = runner.capture(["dnf", "-q", "group", "list"])
     if not out.strip():
         return []
     return parse_dnf_groups(out)
+
+
+def parse_dnf_list(output: str) -> list[Pkg]:
+    """Analyse ``dnf list`` (installes ou disponibles) : nom, version, depot."""
+    pkgs: list[Pkg] = []
+    seen: set[str] = set()
+    for raw in output.splitlines():
+        line = raw.strip()
+        if not line or line.endswith(":") or line.startswith(("=", "Last metadata", "Dernière")):
+            continue
+        tokens = line.split()
+        if len(tokens) < 2:
+            continue
+        name = ARCH_SUFFIX.sub("", tokens[0])
+        if not name or name.lower() in ("installed", "available", "paquets", "paquet"):
+            continue
+        if name in seen:
+            continue
+        seen.add(name)
+        repo = tokens[2] if len(tokens) > 2 else ""
+        pkgs.append(Pkg("dnf", name, ident=name, version=tokens[1], remote=repo))
+    return pkgs
+
+
+def available_dnf(runner: Runner, term: str) -> list[Pkg]:
+    """Paquets disponibles dans les depots dont le nom contient ``term``."""
+    if not term.strip():
+        return []
+    ok, out = runner.capture(["dnf", "-q", "list", "--available", term.strip()])
+    if not out.strip():
+        return []
+    return parse_dnf_list(out)
+
+
+def installed_dnf_pkgs(runner: Runner, term: str = "") -> list[Pkg]:
+    """Paquets installes (``dnf list --installed``) filtres par ``term``."""
+    # rpm -qa est beaucoup plus rapide et donne le meme resultat que dnf list --installed.
+    pkgs = installed_rpm_pkgs(runner)
+    if not pkgs:
+        ok, out = runner.capture(["dnf", "-q", "list", "--installed"])
+        if out.strip():
+            pkgs = parse_dnf_list(out)
+    term = term.strip().lower()
+    if term:
+        pkgs = [pkg for pkg in pkgs if term in pkg.name.lower() or term in pkg.summary.lower()]
+    return pkgs
+
+
+def parse_pacman_installed(output: str) -> list[Pkg]:
+    """Analyse ``pacman -Q`` : « nom version » par ligne."""
+    pkgs: list[Pkg] = []
+    for raw in output.splitlines():
+        parts = raw.split()
+        if len(parts) < 2:
+            continue
+        name, version = parts[0], parts[1]
+        pkgs.append(Pkg("pacman", name, ident=name, installed=True, version=version))
+    return sorted(pkgs, key=lambda pkg: pkg.name.lower())
+
+
+def pacman_installed_pkgs(runner: Runner) -> list[Pkg]:
+    ok, out = runner.capture(["pacman", "-Q"])
+    if not out.strip():
+        return []
+    return parse_pacman_installed(out)
 
 
 # ------------------------------------------------------- paquets installés

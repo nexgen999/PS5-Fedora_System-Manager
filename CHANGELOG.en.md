@@ -1,5 +1,17 @@
 # Release notes
 
+## 0.5.0 - 2026-12-20
+
+### Everything without the terminal: lists, searches and visual menus
+
+- **DNF groups**: the page now shows the groups from `dnf group list` (French or English, dnf4 or dnf5, with a fallback for unusual output). Each group has an Install button or an Installed pill + trash button.
+- **DNF > Available packages**: new menu. Type a name, press Enter: repository packages are listed with version, repository and Install button.
+- **DNF > Installed packages**: refresh button in the header and list updated after each uninstall.
+- **Flatpak > Search an application**: visual search on Flathub with icons, Installed pill or Install button.
+- **Pacman > Installed packages** and **Pacman > Search a package**: visual lists with Uninstall / Install buttons.
+- **Common width**: every sub-page now uses the same width as module home pages (900 px) instead of a narrower area.
+- **Automatic update**: after a successful update, the application closes and restarts by itself with the new version.
+
 ## 0.4.0 - 2026-12-20
 
 ### PS5 kernel, visual lists and progress bar

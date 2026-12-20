@@ -7,8 +7,9 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 
-from gi.repository import Adw  # noqa: E402
+from gi.repository import Adw, Gtk  # noqa: E402
 
+from .. import packages  # noqa: E402
 from ..i18n import T  # noqa: E402
 from ..runner import has_tool  # noqa: E402
 from . import common  # noqa: E402
@@ -46,26 +47,95 @@ def _remove(window) -> Adw.PreferencesPage:
     return page
 
 
-def _search(window) -> Adw.PreferencesPage:
+def _installed(window) -> Adw.PreferencesPage:
+    """Liste visuelle des paquets installes, avec bouton Desinstaller."""
     page = common.preferences_page()
-    group = common.group(T("pacman.g_search"), T("pacman.g_search_sub"))
-    group.add(window.arg_row("pacman.search", placeholder=T("ph.search_term"), icon="system-search-symbolic", suggested=True, button=T("action.search"), width_chars=24))
-    group.add(window.arg_row("pacman.search-installed", placeholder=T("ph.search_term"), icon="system-search-symbolic", width_chars=24))
-    group.add(
-        common.row(
-            T("apps.tile_search_title"),
-            T("apps.tile_search_sub"),
-            "view-grid-symbolic",
-            activatable=True,
-            callback=lambda: window.select_section("apps"),
-        )
-    )
-    group.add(window.cmd_row("pacman.list-installed", icon="view-list-symbolic"))
-    group.add(window.cmd_row("pacman.explicit", icon="view-list-symbolic"))
-    group.add(window.arg_row("pacman.info", placeholder=T("ph.package"), icon="dialog-information-symbolic"))
-    group.add(window.arg_row("pacman.files", placeholder=T("ph.package"), icon="text-x-generic-symbolic"))
-    group.add(window.arg_row("pacman.owns", placeholder=T("ph.file_path"), icon="system-search-symbolic"))
+    pkgs = packages.pacman_installed_pkgs(window.runner)
+    group = common.group(T("pacman.g_installed"), T("list.count", count=len(pkgs)))
     page.add(group)
+    if not pkgs:
+        group.add(common.row(T("list.empty"), "", "package-x-generic-symbolic"))
+        return page
+    for pkg in pkgs[:400]:
+        row = common.row(pkg.name, pkg.version, "package-x-generic-symbolic")
+        row.add_suffix(
+            common.suffix_button(
+                "user-trash-symbolic",
+                T("action.uninstall"),
+                lambda target=pkg: window.run_cmd(
+                    "pacman.remove", fixed={"args": target.ident}, confirm=True, refresh=True
+                ),
+            )
+        )
+        group.add(row)
+    return page
+
+
+def _search(window) -> Adw.PreferencesPage:
+    """Recherche visuelle : liste des paquets Arch avec bouton Installer."""
+    page = common.preferences_page()
+    top = common.group(T("pacman.g_search"), T("search.prompt"))
+    entry = Gtk.SearchEntry(placeholder_text=T("search.term_placeholder"), hexpand=True)
+    button = common.text_button(T("action.search"), lambda *_: run_search(), suggested=True, icon="system-search-symbolic")
+    line = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+    line.append(entry)
+    line.append(button)
+    holder_row = Adw.PreferencesRow()
+    holder_row.set_activatable(False)
+    holder_row.set_child(line)
+    top.add(holder_row)
+    page.add(top)
+
+    results_group = common.group(None)
+    page.add(results_group)
+
+    def show(pkgs: list, term: str) -> None:
+        for row in list(getattr(results_group, "_sysm_rows", [])):
+            results_group.remove(row)
+        results_group._sysm_rows = []  # type: ignore[attr-defined]
+        if not pkgs:
+            row = common.row(T("search.none", term=term), "", "system-search-symbolic")
+            results_group.add(row)
+            results_group._sysm_rows.append(row)  # type: ignore[attr-defined]
+            results_group.set_title(T("search.none", term=term))
+            results_group.set_description(None)
+            return
+        results_group.set_title(T("search.results", count=len(pkgs), term=term))
+        results_group.set_description(None)
+        for pkg in pkgs[:200]:
+            subtitle = " · ".join(part for part in (pkg.version, pkg.summary) if part)
+            row = common.row(pkg.name, subtitle, "system-software-install-symbolic")
+            if pkg.installed:
+                row.add_suffix(common.pill(T("search.installed_pill"), "installed"))
+            else:
+                row.add_suffix(
+                    common.text_button(
+                        T("action.install"),
+                        lambda target=pkg: window.run_cmd("pacman.install", fixed={"args": target.ident}),
+                        suggested=True,
+                    )
+                )
+            results_group.add(row)
+            results_group._sysm_rows.append(row)  # type: ignore[attr-defined]
+
+    def run_search(*_args) -> None:
+        term = entry.get_text().strip()
+        if not term:
+            entry.grab_focus()
+            return
+        holder: dict[str, list] = {"pkgs": []}
+
+        def worker(runner, journal, report):
+            holder["pkgs"] = packages.search_pacman(runner, term)
+            return True, ""
+
+        def done(ok: bool, _message: str) -> None:
+            if ok and entry.get_text().strip() == term:
+                show(holder["pkgs"], term)
+
+        window.run_job(T("apps.searching_job", term=term), worker, on_done=done)
+
+    entry.connect("activate", run_search)
     return page
 
 
@@ -85,6 +155,7 @@ CATEGORIES: tuple[tuple[str, str, str, object], ...] = (
     ("user-trash-symbolic", "pacman.g_remove", "pacman.g_remove_sub", _remove),
     ("system-search-symbolic", "pacman.g_search", "pacman.g_search_sub", _search),
     ("edit-clear-all-symbolic", "pacman.g_clean", "pacman.g_clean_sub", _clean),
+    ("package-x-generic-symbolic", "pacman.g_installed", "pacman.g_installed_sub", _installed),
 )
 
 
