@@ -462,5 +462,9 @@
   "appimage.updates_none": "Everything is up to date",
   "appimage.updates_none_sub": "No AppImage to update.",
   "appimage.updates_found_sub": "{count} AppImage(s) to update",
-  "appimage.icon_invalid": "Invalid image: choose a PNG, SVG, JPG or WebP file"
+  "appimage.icon_invalid": "Invalid image: choose a PNG, SVG, JPG or WebP file",
+  "detail.protected_title": "Protected system application",
+  "detail.protected_sub": "{name} is required for Fedora to work. Uninstall is disabled.",
+  "detail.protected_pill": "Protected",
+  "error.protected_pkg": "Protected package: {names}. Fedora needs it, uninstall is refused."
 }

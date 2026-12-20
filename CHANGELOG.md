@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.5.8 - 2026-12-20
+
+### Protection des paquets RPM vitaux de Fedora
+
+- **Paquets protégés** : les applications et paquets dont Fedora a besoin (nautilus, gnome-control-center, gnome-shell, gdm, gnome-session, systemd, dbus, polkit, dnf, dnf5, rpm, glibc, bash, coreutils, sudo, noyau, GRUB, shim, dracut, linux-firmware, NetworkManager, firewalld, openssh, selinux-policy, pipewire, xorg, gnome-terminal, gnome-text-editor…) ne peuvent plus être désinstallés.
+- **Fiche application** : le bouton **Désinstaller** est remplacé par la ligne **Application système protégée** avec la pastille **Protégé**.
+- **DNF → Paquets installés** : pastille **Protégé** à la place du bouton corbeille.
+- **Garde-fou** : `dnf remove` et `dnf group-remove` refusent tout paquet protégé, même saisi à la main ou avec un joker (`nautilus*`). Un message explique le refus.
+
 ## 0.5.7 - 2026-12-20
 
 ### Dépôts d'AppImages (GitHub, GitLab, Forgejo, lien direct)

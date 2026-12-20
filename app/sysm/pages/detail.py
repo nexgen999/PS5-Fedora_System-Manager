@@ -82,6 +82,17 @@ def _launch_row(window, pkg: Pkg) -> Adw.ActionRow:
     return row
 
 
+def _protected_row(package: str) -> Adw.ActionRow:
+    """Ligne affichée à la place de Désinstaller pour un paquet vital de Fedora."""
+    row = common.row(
+        T("detail.protected_title"),
+        T("detail.protected_sub", name=package),
+        "changes-prevent-symbolic",
+    )
+    row.add_suffix(common.pill(T("detail.protected_pill"), "muted"))
+    return row
+
+
 def _action_rows(window, pkg: Pkg, installed: bool) -> list[Adw.ActionRow]:
     """Lignes d'action adaptées à la source du paquet et à son état."""
     inst = pkg.ident or pkg.name
@@ -99,12 +110,15 @@ def _action_rows(window, pkg: Pkg, installed: bool) -> list[Adw.ActionRow]:
                         button=T("action.update"),
                     )
                 )
-                rows.append(
-                    window.cmd_row(
-                        "dnf.remove", fixed={"args": target}, icon="user-trash-symbolic", destructive=True,
-                        confirm=True, button=T("action.uninstall"), refresh=True,
+                if packages.is_protected_rpm(target):
+                    rows.append(_protected_row(target))
+                else:
+                    rows.append(
+                        window.cmd_row(
+                            "dnf.remove", fixed={"args": target}, icon="user-trash-symbolic", destructive=True,
+                            confirm=True, button=T("action.uninstall"), refresh=True,
+                        )
                     )
-                )
             rows.append(window.cmd_row("dnf.info", fixed={"args": target}, icon="dialog-information-symbolic"))
             rows.append(window.cmd_row("dnf.repoquery-files", fixed={"args": target}, icon="text-x-generic-symbolic"))
             return rows
@@ -118,12 +132,15 @@ def _action_rows(window, pkg: Pkg, installed: bool) -> list[Adw.ActionRow]:
             )
         if installed:
             rows.append(window.cmd_row("dnf.upgrade-pkg", fixed={"args": inst}, icon="software-update-available-symbolic"))
-            rows.append(
-                window.cmd_row(
-                    "dnf.remove", fixed={"args": inst}, icon="user-trash-symbolic", destructive=True,
-                    confirm=True, button=T("action.uninstall"), refresh=True,
+            if packages.is_protected_rpm(inst) or packages.is_protected_rpm(pkg.name):
+                rows.append(_protected_row(inst))
+            else:
+                rows.append(
+                    window.cmd_row(
+                        "dnf.remove", fixed={"args": inst}, icon="user-trash-symbolic", destructive=True,
+                        confirm=True, button=T("action.uninstall"), refresh=True,
+                    )
                 )
-            )
         rows.append(window.cmd_row("dnf.info", fixed={"args": inst}, icon="dialog-information-symbolic"))
         rows.append(window.cmd_row("dnf.repoquery-files", fixed={"args": inst}, icon="text-x-generic-symbolic"))
     elif pkg.source == "flatpak":

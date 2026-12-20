@@ -19,7 +19,7 @@ gi.require_version("Gdk", "4.0")
 
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
-from . import catalog, i18n, paths, runner as runner_module, updater  # noqa: E402
+from . import catalog, i18n, packages, paths, runner as runner_module, updater  # noqa: E402
 from .i18n import T, _L  # noqa: E402
 from .runner import Journal, Result, Runner, display_command  # noqa: E402
 from .sections import SECTIONS  # noqa: E402
@@ -514,6 +514,12 @@ class MainWindow(Adw.ApplicationWindow):
     ) -> bool:
         """Lance une commande du catalogue (avec confirmation facultative)."""
         cmd = catalog.get(cmd_id)
+        if cmd_id in ("dnf.remove", "dnf.group-remove"):
+            target_text = args if args is not None else str(params.get("args", ""))
+            blocked = packages.protected_in(target_text)
+            if blocked:
+                self.toast(T("error.protected_pkg", names=", ".join(blocked)))
+                return False
         if cmd.need and not runner_module.has_tool(cmd.need):
             self.toast(T("error.tool_missing", tool=cmd.need))
             return False

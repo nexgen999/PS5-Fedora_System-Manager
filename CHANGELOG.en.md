@@ -1,5 +1,14 @@
 # Release notes
 
+## 0.5.8 - 2026-12-20
+
+### Protection of vital Fedora RPM packages
+
+- **Protected packages**: applications and packages Fedora needs (nautilus, gnome-control-center, gnome-shell, gdm, gnome-session, systemd, dbus, polkit, dnf, dnf5, rpm, glibc, bash, coreutils, sudo, kernel, GRUB, shim, dracut, linux-firmware, NetworkManager, firewalld, openssh, selinux-policy, pipewire, xorg, gnome-terminal, gnome-text-editor…) can no longer be uninstalled.
+- **Application page**: the **Uninstall** button is replaced by the **Protected system application** row with the **Protected** pill.
+- **DNF → Installed packages**: **Protected** pill instead of the trash button.
+- **Guard**: `dnf remove` and `dnf group-remove` refuse any protected package, even typed by hand or with a wildcard (`nautilus*`). A message explains the refusal.
+
 ## 0.5.7 - 2026-12-20
 
 ### AppImage repositories (GitHub, GitLab, Forgejo, direct link)

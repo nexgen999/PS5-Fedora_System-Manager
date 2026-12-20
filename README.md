@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.5.7-3C6EB4" alt="Version 0.5.7">
+  <img src="https://img.shields.io/badge/version-0.5.8-3C6EB4" alt="Version 0.5.8">
   <img src="https://img.shields.io/badge/Fedora-45-51A2DA?logo=fedora&logoColor=white" alt="Fedora 45">
   <img src="https://img.shields.io/badge/GTK4-Libadwaita-4A86CF" alt="GTK4 et Libadwaita">
   <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python">
@@ -164,6 +164,14 @@ terminal, à droite.
   la partie **Gérer l'AppImage** (lancer, rendre exécutable, créer / retirer le
   raccourci du menu, ouvrir le dossier, supprimer) et un bouton **ⓘ** dans la barre
   de titre pour les informations (chemin complet, taille, état, fichier de raccourci).
+
+### Protection des applications système
+
+- Les paquets RPM vitaux de Fedora (**nautilus**, **gnome-control-center**, **gnome-shell**,
+  **systemd**, **dnf**, **glibc**, noyau, GRUB, polkit, NetworkManager…) ne peuvent pas être
+  désinstallés : la fiche affiche **Application système protégée** à la place de
+  Désinstaller, et la liste **DNF → Paquets installés** montre une pastille **Protégé**.
+- La commande `dnf remove` refuse aussi les paquets protégés saisis à la main (DNF → Retirer).
 
 ### Système
 

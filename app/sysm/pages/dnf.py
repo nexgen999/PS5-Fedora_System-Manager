@@ -227,16 +227,24 @@ def _installed(window) -> Adw.PreferencesPage:
                 break
             shown += 1
             subtitle = " · ".join(part for part in (pkg.version, pkg.summary) if part)
-            row = common.row(pkg.name, subtitle, "package-x-generic-symbolic")
-            row.add_suffix(
-                common.suffix_button(
-                    "user-trash-symbolic",
-                    T("action.uninstall"),
-                    lambda target=pkg: window.run_cmd(
-                        "dnf.remove", fixed={"args": target.ident}, confirm=True, refresh=True
-                    ),
-                )
+            protected = packages.is_protected_rpm(pkg.ident) or packages.is_protected_rpm(pkg.name)
+            row = common.row(
+                pkg.name, subtitle,
+                "changes-prevent-symbolic" if protected else "package-x-generic-symbolic",
             )
+            if protected:
+                row.set_tooltip_text(T("detail.protected_sub", name=pkg.ident or pkg.name))
+                row.add_suffix(common.pill(T("detail.protected_pill"), "muted"))
+            else:
+                row.add_suffix(
+                    common.suffix_button(
+                        "user-trash-symbolic",
+                        T("action.uninstall"),
+                        lambda target=pkg: window.run_cmd(
+                            "dnf.remove", fixed={"args": target.ident}, confirm=True, refresh=True
+                        ),
+                    )
+                )
             group.add(row)
             rows.append((row, hay))
 

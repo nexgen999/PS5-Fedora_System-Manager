@@ -894,3 +894,92 @@ def system_updates(runner: Runner) -> tuple[int, int]:
                 if line.strip() and " " not in line.strip()
             })
     return dnf_count, flatpak_count
+
+
+# ---------------------------------------------------- paquets RPM protégés
+
+# Paquets Fedora dont la suppression casse le système ou le bureau.
+# La désinstallation est refusée dans l'interface.
+PROTECTED_RPM_EXACT = {
+    # Base Fedora
+    "fedora-release", "fedora-repos", "fedora-gpg-keys", "fedora-workstation-repositories",
+    "fedora-third-party", "fedora-chromium-config", "fedora-flathub-remote",
+    "filesystem", "setup", "basesystem", "rootfiles",
+    # Noyau, démarrage, micrologiciel
+    "kernel", "kernel-core", "kernel-modules", "kernel-modules-core", "kernel-modules-extra",
+    "kernel-modules-internal", "kernel-uki-virt", "kernel-tools", "kernel-tools-libs",
+    "grub2-common", "grub2-pc", "grub2-pc-modules", "grub2-tools", "grub2-tools-minimal",
+    "grub2-tools-extra", "grub2-efi-x64", "grub2-efi-x64-cdboot", "shim-x64", "efi-filesystem",
+    "dracut", "dracut-config-generic", "linux-firmware", "linux-firmware-whence", "microcode_ctl",
+    # Outils de base
+    "bash", "coreutils", "coreutils-common", "glibc", "glibc-common", "glibc-minimal-langpack",
+    "util-linux", "util-linux-core", "shadow-utils", "sudo", "pam", "ca-certificates",
+    "crypto-policies", "tzdata", "kbd", "kmod", "rpm", "rpm-libs", "rpm-plugin-systemd-inhibit",
+    "rpm-sequoia", "rpm-build-libs", "rpm-sign-libs", "dnf", "dnf5", "dnf-plugins-core",
+    "dnf-data", "dnf5-data", "libdnf", "libdnf5", "libdnf5-cli", "python3-dnf", "python3-rpm",
+    "python3-libdnf", "libsolv", "librepo", "librepo-minimal", "libcomps", "hdrlist",
+    "openssh", "openssh-clients", "openssh-server", "openssh-server-common", "openssh-keycat",
+    "selinux-policy", "selinux-policy-targeted", "libselinux", "policycoreutils",
+    "policycoreutils-python-utils", "checkpolicy",
+    # Système et session
+    "systemd", "systemd-libs", "systemd-pam", "systemd-udev", "systemd-resolved", "systemd-oomd",
+    "systemd-boot-unsigned", "dbus", "dbus-broker", "dbus-common", "dbus-tools", "dbus-libs",
+    "polkit", "polkit-libs", "polkit-pkla-compat",
+    "NetworkManager", "NetworkManager-libnm", "NetworkManager-bluetooth", "NetworkManager-wifi",
+    "NetworkManager-wwan", "wpa_supplicant", "dhcp-client", "iproute", "iputils",
+    "firewalld", "firewalld-filesystem",
+    # Bureau GNOME (Fedora Workstation)
+    "gnome-shell", "mutter", "gnome-session", "gnome-session-wayland-session",
+    "gnome-session-xsession", "gdm", "gnome-settings-daemon", "gnome-control-center",
+    "gnome-keyring", "gnome-keyring-pam", "gnome-desktop4", "gnome-bluetooth", "gnome-bluetooth-libs",
+    "nautilus", "gnome-terminal", "gnome-terminal-nautilus", "gnome-text-editor",
+    "gnome-disk-utility", "gnome-system-monitor", "gnome-calculator", "gnome-console",
+    "gnome-software", "gnome-initial-setup", "gnome-tour", "gnome-remote-desktop",
+    "gnome-shell-extension-background-logo", "gnome-shell-extension-common",
+    "xorg-x11-server-Xorg", "xorg-x11-server-Xwayland", "xorg-x11-server-common",
+    "pipewire", "wireplumber", "pipewire-pulseaudio", "pipewire-alsa", "pipewire-gstreamer",
+    "pipewire-libs", "gstreamer1-plugins-good", "gstreamer1-plugins-good-qt",
+    "desktop-file-utils", "shared-mime-info", "xdg-utils", "xdg-desktop-portal",
+    "xdg-desktop-portal-gnome", "xdg-user-dirs-gtk",
+}
+
+PROTECTED_RPM_PREFIXES = (
+    "glibc-", "kernel-core-", "kernel-modules-", "kernel-uki-", "grub2-", "shim-",
+    "linux-firmware-", "dracut-", "systemd-", "dbus-", "polkit-", "sudo-", "pam-",
+    "selinux-policy-", "policycoreutils-", "NetworkManager-", "dnf5-", "dnf-", "libdnf",
+    "rpm-libs", "rpm-plugin-", "python3-dnf", "python3-rpm", "openssh-",
+    "gnome-shell-", "gnome-session-", "gdm-", "nautilus-", "gnome-control-center-",
+    "gnome-settings-daemon-", "gnome-keyring-", "mutter-", "pipewire-", "wireplumber-",
+    "fedora-release-", "fedora-repos-", "fedora-gpg-keys-", "xorg-x11-server-",
+    "xdg-desktop-portal-",
+)
+
+
+def _rpm_base(name: str) -> str:
+    """Nom de paquet sans architecture ni numéro de version simple."""
+    text = name.strip().lower().rstrip("*?")
+    for suffix in (".x86_64", ".noarch", ".i686", ".aarch64", ".src", ".fc"):
+        if text.endswith(suffix):
+            text = text[: -len(suffix)]
+    if text.endswith(".fc45") or text.endswith(".fc44") or text.endswith(".fc43") or text.endswith(".fc42"):
+        text = text[:-5]
+    return text
+
+
+def is_protected_rpm(name: str) -> bool:
+    """Vrai si ce paquet RPM est vital pour Fedora (désinstallation refusée)."""
+    base = _rpm_base(name)
+    if not base:
+        return False
+    if base in {item.lower() for item in PROTECTED_RPM_EXACT}:
+        return True
+    return any(base.startswith(prefix) for prefix in PROTECTED_RPM_PREFIXES)
+
+
+def protected_in(text: str) -> list[str]:
+    """Paquets protégés présents dans une liste d'arguments (« a b », « a,b »)."""
+    found: list[str] = []
+    for raw in (text or "").replace(",", " ").split():
+        if is_protected_rpm(raw) and raw not in found:
+            found.append(raw)
+    return found
