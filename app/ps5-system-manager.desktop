@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=PS5 Fedora - System Manager
+Name[fr]=PS5 Fedora - System Manager
+Comment=Complete maintenance of Fedora: DNF, Flatpak, Pacman, repositories, AppImages
+Comment[fr]=Maintenance complète de Fedora : DNF, Flatpak, Pacman, dépôts, AppImages
+Exec=ps5-system-manager
+Icon=ps5-system-manager
+Terminal=false
+Categories=System;Settings;PackageManager;Utility;
+Keywords=fedora;dnf;flatpak;pacman;rpm;repo;repository;appimage;update;maintenance;system;
+StartupNotify=true
+StartupWMClass=io.github.nexgen999.SystemManager
