@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 0.5.2 - 2026-12-20
+
+### Fiche d'application repensée
+
+- **Bandeau d'application** : grande carte colorée avec icône, nom, résumé et pastilles Source / Installé (vert) ou Non installé / **numéro de version**.
+- **Version réelle** : la version installée est lue sur le système (`rpm -q` pour DNF/RPM, `flatpak info` pour Flatpak, `pacman -Q` pour Pacman) au lieu d'un tiret.
+- **Deux parties distinctes** : « Gérer l'application » (installer, lancer, mettre à jour, désinstaller, fiche, fichiers) et « Informations » (source, identifiant, dépôt, version, état).
+- **Actions adaptées à l'état** : bouton Installer seulement si l'application n'est pas installée ; Lancer en premier pour une application Flatpak installée.
+- **Bouton information** dans la barre de titre : ouvre une sous-page « Informations » avec le bandeau et tous les détails, actualisable.
+
 ## 0.5.0 - 2026-12-20
 
 ### Tout faire sans le terminal : listes, recherches et menus visuels

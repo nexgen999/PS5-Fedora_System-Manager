@@ -1,5 +1,15 @@
 # Release notes
 
+## 0.5.2 - 2026-12-20
+
+### Redesigned application page
+
+- **Application banner**: large tinted card with icon, name, summary and Source / Installed (green) or Not installed / **version number** pills.
+- **Real version**: the installed version is read from the system (`rpm -q` for DNF/RPM, `flatpak info` for Flatpak, `pacman -Q` for Pacman) instead of a dash.
+- **Two separate parts**: "Manage the application" (install, launch, update, uninstall, info, files) and "Information" (source, identifier, remote, version, state).
+- **State-aware actions**: Install button only when the application is not installed; Launch first for an installed Flatpak application.
+- **Information button** in the header bar: opens an "Information" sub-page with the banner and all details, refreshable.
+
 ## 0.5.0 - 2026-12-20
 
 ### Everything without the terminal: lists, searches and visual menus

@@ -83,6 +83,36 @@ def dnf5(runner: Runner) -> bool:
     return dnf_major(runner) >= 5
 
 
+def installed_version(runner: Runner, pkg: Pkg) -> str:
+    """Version installee du paquet (RPM, Flatpak, Pacman), ou ``pkg.version``."""
+    source = pkg.source
+    ident = pkg.ident or pkg.name
+    if source in ("dnf", "rpm"):
+        ok, out = runner.capture(["rpm", "-q", "--qf", "%{VERSION}-%{RELEASE}\n", ident])
+        if ok and out.strip():
+            return out.strip().splitlines()[0].strip()
+        ok, out = runner.capture(["dnf", "-q", "list", "--installed", ident])
+        if out.strip():
+            found = parse_dnf_list(out)
+            if found:
+                return found[0].version
+        return pkg.version
+    if source == "flatpak":
+        ok, out = runner.capture(["flatpak", "info", ident])
+        if ok:
+            for line in out.splitlines():
+                if line.strip().lower().startswith("version:"):
+                    return line.split(":", 1)[1].strip()
+        return pkg.version
+    if source == "pacman":
+        ok, out = runner.capture(["pacman", "-Q", ident])
+        parts = out.split()
+        if ok and len(parts) > 1:
+            return parts[1]
+        return pkg.version
+    return pkg.version
+
+
 # ------------------------------------------------------- listes visuelles
 
 

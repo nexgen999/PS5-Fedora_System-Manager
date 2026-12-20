@@ -369,5 +369,14 @@
   "search.results": "{count} résultat(s) pour « {term} »",
   "search.installed_pill": "Installé",
   "list.source_col": "Dépôt",
-  "updater.restarting": "Mise à jour terminée : l'application redémarre…"
+  "updater.restarting": "Mise à jour terminée : l'application redémarre…",
+  "detail.info_button": "Informations sur l'application",
+  "detail.info_title": "Informations",
+  "detail.info_sub": "Détails de l'application",
+  "detail.manage": "Gérer l'application",
+  "detail.manage_sub": "Installer, lancer, mettre à jour ou désinstaller",
+  "detail.summary": "Résumé",
+  "detail.version_value": "Version {version}",
+  "detail.info_section_sub": "Source, identifiant, dépôt, version et état de l'application",
+  "detail.info_section": "Informations"
 }

@@ -369,5 +369,14 @@
   "search.results": "{count} result(s) for \"{term}\"",
   "search.installed_pill": "Installed",
   "list.source_col": "Repository",
-  "updater.restarting": "Update complete: the application restarts…"
+  "updater.restarting": "Update complete: the application restarts…",
+  "detail.info_button": "Application information",
+  "detail.info_title": "Information",
+  "detail.info_sub": "Application details",
+  "detail.manage": "Manage the application",
+  "detail.manage_sub": "Install, launch, update or uninstall",
+  "detail.summary": "Summary",
+  "detail.version_value": "Version {version}",
+  "detail.info_section_sub": "Source, identifier, remote, version and application state",
+  "detail.info_section": "Information"
 }
