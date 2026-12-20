@@ -1,13 +1,14 @@
 # Journal des versions
 
-## 0.5.1 - 2026-12-20
+## 0.5.2 - 2026-12-20
 
-### Groupes DNF lisibles
+### Fiche d'application repensée
 
-- **Lecture de `dnf group list` (dnf5)** : la sortie réelle est un tableau `ID / Name / Installed`. Le tableau est maintenant analysé colonne par colonne ; les lignes parasites (« Repositories loaded. », en-tête `ID Name Installed`, résumé « Groups: 49 (0 installed, 49 available) ») ne sont plus affichées comme des groupes.
-- **Affichage** : seul le nom lisible du groupe apparaît (plus d'identifiant technique), trié par ordre alphabétique, avec un champ de filtre.
-- **Indicateur visuel** : coche verte + pastille « Installé » + bouton supprimer pour un groupe installé ; icône de paquet + pastille « Non installé » + bouton « Installer » pour un groupe disponible.
-- **Sous-titre** : « X installé(s) · Y à découvrir ».
+- **Bandeau d'application** : grande carte colorée avec icône, nom, résumé et pastilles Source / Installé (vert) ou Non installé / **numéro de version**.
+- **Version réelle** : la version installée est lue sur le système (`rpm -q` pour DNF/RPM, `flatpak info` pour Flatpak, `pacman -Q` pour Pacman) au lieu d'un tiret.
+- **Deux parties distinctes** : « Gérer l'application » (installer, lancer, mettre à jour, désinstaller, fiche, fichiers) et « Informations » (source, identifiant, dépôt, version, état).
+- **Actions adaptées à l'état** : bouton Installer seulement si l'application n'est pas installée ; Lancer en premier pour une application Flatpak installée.
+- **Bouton information** dans la barre de titre : ouvre une sous-page « Informations » avec le bandeau et tous les détails, actualisable.
 
 ## 0.5.0 - 2026-12-20
 

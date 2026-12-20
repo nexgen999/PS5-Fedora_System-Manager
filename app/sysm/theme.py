@@ -143,6 +143,27 @@ button.sysm-hub-card:active {
     background-color: alpha(@window_fg_color, 0.03);
     border-bottom: 1px solid alpha(@window_fg_color, 0.08);
 }
+.sysm-hero-card {
+    padding: 22px 22px 20px 22px;
+    border-radius: 20px;
+    background-color: alpha(@accent_bg_color, 0.13);
+    border: 1px solid alpha(@accent_bg_color, 0.26);
+}
+.sysm-hero-icon {
+    padding: 12px;
+    border-radius: 18px;
+    background-color: alpha(@window_fg_color, 0.06);
+}
+.sysm-hero-card .sysm-hero-title {
+    font-size: 1.8em;
+}
+.sysm-hero-card .sysm-pill {
+    padding: 3px 12px;
+    font-weight: 600;
+}
+.sysm-group-installed {
+    color: #2ec27e;
+}
 .sysm-visual-list {
     background-color: transparent;
 }
