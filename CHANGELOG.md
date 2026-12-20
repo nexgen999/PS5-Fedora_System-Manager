@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.5.4 - 2026-12-20
+
+### Plus de fond bleu autour des icônes
+
+- **Bandeau d'application** : l'encart n'a plus de fond bleu. Il est gris discret comme les cartes en dessous, et le cadre autour de l'icône est transparent.
+- **Icônes des menus** : les cartes des pages de catégories (DNF, Flatpak, Pacman, Dépôts, Système, AppImage) n'ont plus de carré bleu derrière l'icône. L'icône est bleue, directement sur la carte.
+
 ## 0.5.3 - 2026-12-20
 
 ### Fiches plus claires et AppImage soignée

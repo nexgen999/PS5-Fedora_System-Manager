@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.5.4 - 2026-12-20
+
+### No more blue background around icons
+
+- **Application banner**: the banner has no blue background any more. It is a subtle grey like the cards below, and the frame around the icon is transparent.
+- **Menu icons**: the category cards (DNF, Flatpak, Pacman, Repositories, System, AppImage) no longer have a blue square behind the icon. The icon is blue, directly on the card.
+
 ## 0.5.3 - 2026-12-20
 
 ### Clearer pages and polished AppImage page

@@ -131,12 +131,12 @@ button.sysm-hub-card:active {
     min-width: 54px;
     min-height: 54px;
     border-radius: 15px;
-    background-color: @accent_bg_color;
-    color: #ffffff;
+    background-color: transparent;
+    color: @accent_color;
 }
 .sysm-hub-icon image {
-    color: #ffffff;
-    -gtk-icon-size: 30px;
+    color: @accent_color;
+    -gtk-icon-size: 34px;
 }
 .sysm-global-progress {
     padding: 6px 12px 4px 12px;
@@ -144,15 +144,15 @@ button.sysm-hub-card:active {
     border-bottom: 1px solid alpha(@window_fg_color, 0.08);
 }
 .sysm-hero-card {
-    padding: 22px 22px 20px 22px;
+    padding: 20px 22px 20px 22px;
     border-radius: 20px;
-    background-color: alpha(@accent_bg_color, 0.13);
-    border: 1px solid alpha(@accent_bg_color, 0.26);
+    background-color: alpha(@window_fg_color, 0.045);
+    border: 1px solid alpha(@window_fg_color, 0.09);
 }
 .sysm-hero-icon {
-    padding: 12px;
+    padding: 8px;
     border-radius: 18px;
-    background-color: alpha(@window_fg_color, 0.06);
+    background-color: transparent;
 }
 .sysm-hero-card .sysm-hero-title {
     font-size: 1.8em;
