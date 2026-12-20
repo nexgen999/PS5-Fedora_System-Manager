@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.3.1 - 2026-12-20
+
+### Installation propre et désinstallation
+
+- **Installation minimale** : `install.sh` ne copie que les fichiers utiles à l'application (lanceur, code `sysm/`, traductions `langs/`, icônes, `version.txt`, `install.sh`, notes de version). Le README, COMMANDS.md, LICENSE, `docs/` et `tools/` ne sont plus installés.
+- **Désinstallation** : retire aussi l'icône vectorielle (`scalable/apps/ps5-system-manager.svg`) et le raccourci du menu ; indique que les réglages et les AppImages sont conservés. Depuis l'application, la fenêtre se ferme une fois l'application désinstallée.
+- **README** : commande d'installation robuste (téléchargement dans `/tmp`, `curl -fL`) et commande de désinstallation depuis `/opt/ps5-system-manager/app/install.sh --uninstall`.
+
 ## 0.3.0 - 2026-12-20
 
 ### Filtres, icônes, dépôts et mises à jour automatiques

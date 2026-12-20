@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.3.0-3C6EB4" alt="Version 0.3.0">
+  <img src="https://img.shields.io/badge/version-0.3.1-3C6EB4" alt="Version 0.3.1">
   <img src="https://img.shields.io/badge/Fedora-45-51A2DA?logo=fedora&logoColor=white" alt="Fedora 45">
   <img src="https://img.shields.io/badge/GTK4-Libadwaita-4A86CF" alt="GTK4 et Libadwaita">
   <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python">
@@ -164,11 +164,16 @@ sudo ./app/install.sh
 ### Depuis l'archive de `main`
 
 ```bash
-curl -L -o system-manager.tar.gz \
+cd /tmp
+curl -fL -o system-manager.tar.gz \
   https://github.com/nexgen999/PS5-Fedora_System-Manager/archive/refs/heads/main.tar.gz
+rm -rf PS5-Fedora_System-Manager-main
 tar -xzf system-manager.tar.gz
 sudo ./PS5-Fedora_System-Manager-main/app/install.sh
+rm -rf PS5-Fedora_System-Manager-main system-manager.tar.gz
 ```
+
+Le dossier `/tmp` est utilisé pour le téléchargement : il ne reste rien dans ton dossier personnel. L'installateur ne copie que ce qui est utile à l'application : lanceur, code (`sysm/`), traductions (`langs/`), icônes, notes de version, dans `/opt/ps5-system-manager/app`. La documentation du dépôt (README, COMMANDS, docs, tools) n'est pas installée.
 
 L'installeur copie l'application dans `/opt/ps5-system-manager`, crée le lanceur
 `/usr/local/bin/ps5-system-manager`, le raccourci du menu et les icônes (logo Fedora).
@@ -189,8 +194,10 @@ ps5-system-manager
 ### Désinstallation
 
 ```bash
-sudo ./app/install.sh --uninstall
+sudo /opt/ps5-system-manager/app/install.sh --uninstall
 ```
+
+Depuis ce dossier : `sudo ./app/install.sh --uninstall`. La désinstallation retire `/opt/ps5-system-manager`, le lanceur `/usr/local/bin/ps5-system-manager`, le raccourci du menu et les icônes. Les réglages (`~/.config/ps5-system-manager`) et les AppImages (`~/Applications`) sont conservés.
 
 ou **Accueil → Informations → Désinstaller System Manager**.
 

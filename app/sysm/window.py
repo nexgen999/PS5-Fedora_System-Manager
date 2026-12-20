@@ -783,10 +783,17 @@ class MainWindow(Adw.ApplicationWindow):
 
     def confirm_uninstall_self(self) -> None:
         def go() -> None:
+            def done(ok: bool, _message: str) -> None:
+                if ok:
+                    # Les fichiers sont supprimés : on ferme l'application.
+                    self.close()
+                else:
+                    self.refresh_current()
+
             self.run_job(
                 T("updater.uninstalling"),
                 lambda runner, journal, report: updater.uninstall_self(runner),
-                on_done=lambda _ok, _msg: self.refresh_current(),
+                on_done=done,
             )
 
         common_confirm(
