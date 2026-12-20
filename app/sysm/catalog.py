@@ -75,7 +75,7 @@ def _c(
     note: str = "",
     note_en: str = "",
 ) -> Cmd:
-    tokens = (argv,) if isinstance(argv, str) else argv
+    tokens: tuple[str, ...] | list[str] = shlex.split(argv) if isinstance(argv, str) else argv
     return Cmd(id, module, group, label, label_en, tuple(tokens), root, need, note, note_en)
 
 

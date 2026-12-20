@@ -111,6 +111,33 @@ APP_CSS = """
     font-size: smaller;
     color: alpha(@window_fg_color, 0.55);
 }
+.sysm-app-icon {
+    border-radius: 8px;
+}
+button.sysm-hub-card {
+    padding: 18px;
+    border-radius: 16px;
+    background-color: alpha(@window_fg_color, 0.035);
+    border: 1px solid alpha(@window_fg_color, 0.08);
+    box-shadow: none;
+}
+button.sysm-hub-card:hover {
+    background-color: alpha(@window_fg_color, 0.075);
+}
+button.sysm-hub-card:active {
+    background-color: alpha(@window_fg_color, 0.12);
+}
+.sysm-hub-icon image {
+    color: @accent_color;
+    -gtk-icon-size: 30px;
+}
+.sysm-hub-icon {
+    min-width: 54px;
+    min-height: 54px;
+    border-radius: 15px;
+    background-color: alpha(@accent_bg_color, 0.16);
+    color: @accent_color;
+}
 """
 
 

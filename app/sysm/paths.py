@@ -76,6 +76,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "terminal_open": True,
     "terminal_width": 430,
     "check_updates": True,
+    "auto_update": True,
     "appimage_dir": str(APPIMAGE_DIR),
 }
 

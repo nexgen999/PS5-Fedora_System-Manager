@@ -110,6 +110,15 @@ class AppsView:
         self.filter = key
         if self.entry.get_text().strip():
             self.search_now(force=True)
+        else:
+            self.show_idle()
+
+    def _matches_filter(self, source: str) -> bool:
+        """Vrai si une application de cette source correspond à l'onglet choisi."""
+        if self.filter == "all":
+            return True
+        bucket = "dnf" if source in ("dnf", "rpm") else source
+        return bucket == self.filter
 
     def selected_sources(self) -> list[str]:
         if self.filter == "all":
@@ -197,17 +206,39 @@ class AppsView:
 
     def show_idle(self) -> None:
         self._clear()
+        installed: list[Pkg] = packages.installed_desktop_pkgs()
         if "flatpak" in self.sources:
-            installed = packages.installed_flatpak_pkgs(self.window.runner)
-            if installed:
-                self.content.append(self._heading(T("apps.installed_title", count=len(installed))))
-                self.content.append(self._flow(installed))
-            else:
-                self.content.append(
-                    common.empty_state("view-grid-symbolic", T("apps.idle_title"), T("apps.idle_sub"))
-                )
+            known = {pkg.ident for pkg in installed if pkg.source == "flatpak"}
+            for pkg in packages.installed_flatpak_pkgs(self.window.runner):
+                if pkg.ident not in known:
+                    installed.append(pkg)
+        installed = [pkg for pkg in installed if self._matches_filter(pkg.source)]
+        if installed:
+            self.content.append(self._heading(T("apps.installed_title", count=len(installed))))
+            hint = Gtk.Label(label=T("apps.installed_desc"), xalign=0, wrap=True)
+            hint.add_css_class("caption")
+            hint.add_css_class("dim-label")
+            hint.set_margin_start(20)
+            hint.set_margin_end(18)
+            hint.set_margin_bottom(6)
+            self.content.append(hint)
+            self.content.append(self._flow(installed))
+        elif self.filter != "all":
+            self.content.append(
+                common.empty_state("view-grid-symbolic", T("apps.idle_title"), T("apps.installed_empty_filter"))
+            )
         else:
-            self.content.append(common.empty_state("view-grid-symbolic", T("apps.idle_title"), T("apps.idle_sub")))
+            self.content.append(
+                common.empty_state("view-grid-symbolic", T("apps.idle_title"), T("apps.idle_sub"))
+            )
+        note = Gtk.Label(label=T("apps.hint_search"), xalign=0, wrap=True)
+        note.add_css_class("caption")
+        note.add_css_class("dim-label")
+        note.set_margin_start(20)
+        note.set_margin_end(18)
+        note.set_margin_top(6)
+        note.set_margin_bottom(18)
+        self.content.append(note)
 
     def show_results(self, pkgs: list[Pkg], term: str) -> None:
         self._clear()
@@ -263,7 +294,7 @@ class AppsView:
         top.set_margin_top(14)
         top.set_margin_start(14)
         top.set_margin_end(14)
-        top.append(common.avatar(pkg.name, 44))
+        top.append(common.app_icon(pkg.icon or pkg.ident, pkg.name, 44))
 
         text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
         name = Gtk.Label(label=pkg.name, xalign=0)

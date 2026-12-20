@@ -1,5 +1,27 @@
 # Release notes
 
+## 0.3.0 - 2026-12-20
+
+### Filters, icons, repositories and automatic updates
+
+- **Applications**: source filters (All sources, DNF, Flatpak) now also filter installed applications. The Flatpak filter is called "Flatpak" (no longer "Flathub").
+- **Menu icons**: the category card icons are centred in their badge and made larger (54 px badge, 30 px icon).
+- **Repositories**: the page is now a menu of cards (RPM repositories, Add an RPM repository, Flatpak repositories, Add a Flatpak repository); each card opens its own sub-page, rebuilt after every action.
+- **AppImage**: the icon inside the AppImage is extracted and used in the tiles, the application page and the menu shortcut; automatic background extraction for AppImages already installed.
+- **Automatic updates**: new option (Home settings) to install the new System Manager version at startup; updates come from the `main` branch.
+- **Sub-pages**: they rebuild after an action (for example enabling a repository) without going back.
+
+## 0.2.0 - 2026-12-20
+
+### Simpler interface and fixes
+
+- **Important fix**: commands written as a single string (for example `flatpak list --app`, `dnf check-update`, `dnf repolist --all`, `dnf history`, `dnf group list`) were started as one program and failed. They are now split into arguments and work.
+- **`dnf check-update`**: exit code 100 ("updates are available") is shown as information, not as an error.
+- **Sub-menu pages**: DNF, Flatpak, Pacman and System now show large category cards (Updates, Install, Uninstall, Search, History, Cleanup…). Each card opens a simple sub-menu with one button per action.
+- **Installed applications**: the Applications page also lists the system RPM applications, Flatpak applications and AppImages from the menu, with their real icon.
+- **Icons**: icons are looked up in the system themes (hicolor, pixmaps) and in the Flatpak exports; a letter badge is used when no icon exists.
+- **Application pages**: the real icon replaces the letter badge when available.
+
 ## 0.1.0 - 2026-12-20
 
 ### First release

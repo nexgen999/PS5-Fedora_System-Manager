@@ -1,9 +1,8 @@
-"""Dépôts : gestion visuelle des dépôts RPM (DNF) et des dépôts Flatpak.
+"""Dépôts : menu de catégories pour gérer les dépôts RPM (DNF) et Flatpak.
 
-- lister chaque dépôt dans une carte ;
-- l'activer ou le désactiver avec un interrupteur ;
-- ajouter un dépôt (URL d'un fichier .repo, formulaire manuel, ou remote Flatpak) ;
-- supprimer un dépôt (avec confirmation).
+Le menu affiche quatre cartes : voir les dépôts RPM, ajouter un dépôt RPM,
+voir les dépôts Flatpak, ajouter un dépôt Flatpak. Chaque carte ouvre une
+sous-page simple, avec des interrupteurs pour activer ou désactiver.
 """
 
 from __future__ import annotations
@@ -26,168 +25,119 @@ ID_PATTERN = re.compile(r"^[A-Za-z0-9._-]+$")
 URL_PATTERN = re.compile(r"^https?://\S+$")
 
 
-def build(window) -> Adw.NavigationPage:
+# ------------------------------------------------------------------ RPM (DNF)
+
+
+def _rpm_list(window) -> Adw.PreferencesPage:
     page = common.preferences_page()
     runner = window.runner
-    dnf_ok = has_tool("dnf")
-    flatpak_ok = has_tool("flatpak")
-    is_dnf5 = packages.dnf5(runner) if dnf_ok else True
+    is_dnf5 = packages.dnf5(runner) if has_tool("dnf") else True
 
-    # ================================================================ DNF / RPM
-    dnf_group = common.group(T("repos.dnf_title"), T("repos.dnf_sub"))
-
-    if not dnf_ok:
-        dnf_group.add(
+    group = common.group(T("repos.dnf_title"), T("repos.dnf_sub"))
+    if not has_tool("dnf"):
+        group.add(
             common.row(T("error.tool_missing_row", tool="dnf"), T("repos.dnf_missing_sub"), "dialog-warning-symbolic")
         )
-    else:
-        add_id = "repo.dnf-add-url" if is_dnf5 else "repo.dnf-add-url4"
-        dnf_group.add(
-            window.arg_row(
-                add_id,
-                param="url",
-                placeholder="https://exemple.org/mon-depot.repo",
-                icon="list-add-symbolic",
-                button=T("action.add"),
-                confirm=True,
-                refresh=True,
-                width_chars=28,
+        page.add(group)
+        return page
+
+    group.add(window.cmd_row("repo.dnf-list", icon="view-list-symbolic"))
+    group.add(window.cmd_row("repo.dnf-refresh", icon="view-refresh-symbolic", confirm=True))
+
+    repos = packages.read_dnf_repos()
+    if not repos:
+        group.add(common.row(T("repos.none_title"), T("repos.none_sub"), "network-offline-symbolic"))
+    for repo in repos:
+        subtitle = f"{repo.id} · {repo.url}"
+        if not repo.enabled:
+            subtitle += " · " + T("repos.disabled")
+        row = common.row(repo.name, subtitle, "network-server-symbolic")
+        row.set_subtitle_selectable(True)
+
+        def make_toggle(target=repo, is_five=is_dnf5):
+            switch = Gtk.Switch(active=target.enabled, valign=Gtk.Align.CENTER, tooltip_text=T("repos.toggle_tip"))
+
+            def on_toggle(widget, _param) -> None:
+                active = bool(widget.get_active())
+                if is_five:
+                    cmd_id = "repo.dnf-enable" if active else "repo.dnf-disable"
+                else:
+                    cmd_id = "repo.dnf-enable4" if active else "repo.dnf-disable4"
+                if not window.run_cmd(cmd_id, id=target.id, refresh=True):
+                    widget.set_active(target.enabled)
+
+            switch.connect("notify::active", on_toggle)
+            return switch
+
+        row.add_suffix(make_toggle())
+        row.add_suffix(
+            common.suffix_button(
+                "user-trash-symbolic", T("repos.delete_tip"), lambda target=repo: _ask_delete_rpm(window, target)
             )
         )
+        group.add(row)
+    page.add(group)
+    return page
 
-        # ------------------------------------------- formulaire manuel (dépliant)
-        manual = Adw.ExpanderRow(title=T("repos.manual_title"), subtitle=T("repos.manual_sub"))
-        manual.add_prefix(Gtk.Image.new_from_icon_name("list-add-symbolic"))
-        id_entry = Adw.EntryRow(title=T("repos.field_id"))
-        name_entry = Adw.EntryRow(title=T("repos.field_name"))
-        url_entry = Adw.EntryRow(title=T("repos.field_url"))
-        gpg_row = Adw.SwitchRow(title=T("repos.field_gpg"), subtitle=T("repos.field_gpg_sub"), active=True)
-        for entry in (id_entry, name_entry, url_entry):
-            entry.set_show_apply_button(False)
-        manual.add_row(id_entry)
-        manual.add_row(name_entry)
-        manual.add_row(url_entry)
-        manual.add_row(gpg_row)
-        manual_action = Adw.ActionRow(title=T("repos.manual_action"), subtitle=T("repos.manual_action_sub"))
-        add_button = common.text_button(T("action.add"), lambda *_: add_manual(), suggested=True)
-        manual_action.add_suffix(add_button)
-        manual.add_row(manual_action)
-        dnf_group.add(manual)
 
-        dnf_group.add(window.cmd_row("repo.dnf-list", icon="view-list-symbolic"))
-        dnf_group.add(window.cmd_row("repo.dnf-refresh", icon="view-refresh-symbolic", confirm=True))
+def _ask_delete_rpm(window, repo: packages.Repo) -> None:
+    remaining = packages.repo_file_without(repo.file, repo.id)
 
-        repos = packages.read_dnf_repos()
-        if not repos:
-            dnf_group.add(common.row(T("repos.none_title"), T("repos.none_sub"), "network-offline-symbolic"))
-        for repo in repos:
-            subtitle = f"{repo.id} · {repo.url}"
-            if not repo.enabled:
-                subtitle += " · " + T("repos.disabled")
-            row = common.row(repo.name, subtitle, "network-server-symbolic")
-            row.set_subtitle_selectable(True)
+    def go() -> None:
+        def worker(runner_ref, journal, report):
+            if remaining.strip():
+                result = runner_ref.write(repo.file, remaining, root=True)
+                return result.ok, (T("repos.deleted_msg", name=repo.name) if result.ok else result.error)
+            prefix = runner_module.elevation_prefix()
+            result = runner_ref.run([*prefix, "rm", "-f", str(repo.file)], root=False)
+            return result.ok, (T("repos.deleted_msg", name=repo.name) if result.ok else "")
 
-            def make_toggle(target=repo, is_five=is_dnf5):
-                switch = Gtk.Switch(active=target.enabled, valign=Gtk.Align.CENTER, tooltip_text=T("repos.toggle_tip"))
-
-                def on_toggle(widget, _param) -> None:
-                    active = bool(widget.get_active())
-                    if is_five:
-                        cmd_id = "repo.dnf-enable" if active else "repo.dnf-disable"
-                    else:
-                        cmd_id = "repo.dnf-enable4" if active else "repo.dnf-disable4"
-                    if not window.run_cmd(cmd_id, id=target.id, refresh=True):
-                        widget.set_active(target.enabled)
-
-                switch.connect("notify::active", on_toggle)
-                return switch
-
-            row.add_suffix(make_toggle())
-            row.add_suffix(
-                common.suffix_button(
-                    "user-trash-symbolic", T("repos.delete_tip"), lambda target=repo: ask_delete(target)
-                )
-            )
-            dnf_group.add(row)
-
-    page.add(dnf_group)
-
-    # ================================================================ Flatpak
-    fp_group = common.group(T("repos.flatpak_title"), T("repos.flatpak_sub"))
-    if not flatpak_ok:
-        fp_group.add(
-            common.row(T("error.tool_missing_row", tool="flatpak"), T("repos.flatpak_missing_sub"), "dialog-warning-symbolic")
+        window.run_job(
+            T("repos.deleting"), worker, on_done=lambda ok, _message: window.refresh_current() if ok else None
         )
-    else:
-        fp_group.add(window.cmd_row("repo.flatpak-add-flathub", icon="list-add-symbolic"))
 
-        fp_manual = Adw.ExpanderRow(title=T("repos.fp_manual_title"), subtitle=T("repos.fp_manual_sub"))
-        fp_manual.add_prefix(Gtk.Image.new_from_icon_name("list-add-symbolic"))
-        fp_name_entry = Adw.EntryRow(title=T("repos.fp_field_name"))
-        fp_url_entry = Adw.EntryRow(title=T("repos.fp_field_url"))
-        for entry in (fp_name_entry, fp_url_entry):
-            entry.set_show_apply_button(False)
-        fp_manual.add_row(fp_name_entry)
-        fp_manual.add_row(fp_url_entry)
-        fp_action = Adw.ActionRow(title=T("repos.fp_manual_action"), subtitle=T("repos.fp_manual_action_sub"))
+    common.confirm(
+        window,
+        T("repos.delete_confirm_title", name=repo.name),
+        T("repos.delete_confirm_body", file=str(repo.file)),
+        T("action.delete"),
+        go,
+    )
 
-        def add_remote(*_args) -> None:
-            name = fp_name_entry.get_text().strip()
-            url = fp_url_entry.get_text().strip()
-            if not ID_PATTERN.match(name):
-                window.toast(T("repos.invalid_name"))
-                fp_name_entry.grab_focus()
-                return
-            if not URL_PATTERN.match(url):
-                window.toast(T("repos.invalid_url"))
-                fp_url_entry.grab_focus()
-                return
-            window.run_cmd("repo.flatpak-add", name=name, url=url, refresh=True)
 
-        fp_action.add_suffix(common.text_button(T("action.add"), add_remote, suggested=True))
-        fp_manual.add_row(fp_action)
-        fp_group.add(fp_manual)
+def _rpm_add(window) -> Adw.PreferencesPage:
+    page = common.preferences_page()
+    is_dnf5 = packages.dnf5(window.runner) if has_tool("dnf") else True
+    group = common.group(T("repos.manual_title"), T("repos.manual_sub"))
 
-        fp_group.add(window.cmd_row("repo.flatpak-remotes", icon="view-list-symbolic"))
+    add_id = "repo.dnf-add-url" if is_dnf5 else "repo.dnf-add-url4"
+    group.add(
+        window.arg_row(
+            add_id,
+            param="url",
+            placeholder="https://exemple.org/mon-depot.repo",
+            icon="list-add-symbolic",
+            button=T("action.add"),
+            confirm=True,
+            refresh=True,
+            width_chars=28,
+        )
+    )
 
-        remotes = packages.read_flatpak_remotes(runner)
-        if not remotes:
-            fp_group.add(common.row(T("repos.fp_none_title"), T("repos.fp_none_sub"), "network-offline-symbolic"))
-        for remote in remotes:
-            subtitle = remote.url
-            if not remote.enabled:
-                subtitle += " · " + T("repos.disabled")
-            row = common.row(remote.name, subtitle, "network-server-symbolic")
-            row.set_subtitle_selectable(True)
+    manual = Adw.ExpanderRow(title=T("repos.manual_title"), subtitle=T("repos.manual_sub"))
+    manual.add_prefix(Gtk.Image.new_from_icon_name("list-add-symbolic"))
+    id_entry = Adw.EntryRow(title=T("repos.field_id"))
+    name_entry = Adw.EntryRow(title=T("repos.field_name"))
+    url_entry = Adw.EntryRow(title=T("repos.field_url"))
+    gpg_row = Adw.SwitchRow(title=T("repos.field_gpg"), subtitle=T("repos.field_gpg_sub"), active=True)
+    for entry in (id_entry, name_entry, url_entry):
+        entry.set_show_apply_button(False)
+    manual.add_row(id_entry)
+    manual.add_row(name_entry)
+    manual.add_row(url_entry)
+    manual.add_row(gpg_row)
 
-            def make_remote_toggle(target=remote):
-                switch = Gtk.Switch(active=target.enabled, valign=Gtk.Align.CENTER, tooltip_text=T("repos.toggle_tip"))
-
-                def on_toggle(widget, _param) -> None:
-                    active = bool(widget.get_active())
-                    cmd_id = "repo.flatpak-enable" if active else "repo.flatpak-disable"
-                    if not window.run_cmd(cmd_id, name=target.name, refresh=True):
-                        widget.set_active(target.enabled)
-
-                switch.connect("notify::active", on_toggle)
-                return switch
-
-            row.add_suffix(make_remote_toggle())
-            row.add_suffix(
-                common.suffix_button(
-                    "user-trash-symbolic",
-                    T("repos.delete_tip"),
-                    lambda target=remote: window.run_cmd(
-                        "repo.flatpak-delete", name=target.name, confirm=True, refresh=True
-                    ),
-                )
-            )
-            fp_group.add(row)
-
-    page.add(fp_group)
-
-    # ================================================================== actions
-    def add_manual() -> None:
+    def add_manual(*_args) -> None:
         repo_id = id_entry.get_text().strip()
         name = name_entry.get_text().strip() or repo_id
         url = url_entry.get_text().strip()
@@ -208,30 +158,121 @@ def build(window) -> Adw.NavigationPage:
                 return True, T("repos.added_msg", name=name, file=str(target))
             return False, result.error
 
-        window.run_job(T("repos.adding"), worker, on_done=lambda ok, _message: window.refresh_current() if ok else None)
-
-    def ask_delete(repo: packages.Repo) -> None:
-        remaining = packages.repo_file_without(repo.file, repo.id)
-
-        def go() -> None:
-            def worker(runner_ref, journal, report):
-                if remaining.strip():
-                    result = runner_ref.write(repo.file, remaining, root=True)
-                    return result.ok, (T("repos.deleted_msg", name=repo.name) if result.ok else result.error)
-                prefix = runner_module.elevation_prefix()
-                result = runner_ref.run([*prefix, "rm", "-f", str(repo.file)], root=False)
-                return result.ok, (T("repos.deleted_msg", name=repo.name) if result.ok else "")
-
-            window.run_job(
-                T("repos.deleting"), worker, on_done=lambda ok, _message: window.refresh_current() if ok else None
-            )
-
-        common.confirm(
-            window,
-            T("repos.delete_confirm_title", name=repo.name),
-            T("repos.delete_confirm_body", file=str(repo.file)),
-            T("action.delete"),
-            go,
+        window.run_job(
+            T("repos.adding"), worker, on_done=lambda ok, _message: window.refresh_current() if ok else None
         )
 
-    return common.page(window, T("section.repos"), page, T("repos.subtitle"), refresh=window.refresh_section)
+    manual_action = Adw.ActionRow(title=T("repos.manual_action"), subtitle=T("repos.manual_action_sub"))
+    manual_action.add_suffix(common.text_button(T("action.add"), add_manual, suggested=True))
+    manual.add_row(manual_action)
+    group.add(manual)
+    page.add(group)
+    return page
+
+
+# ---------------------------------------------------------------------- Flatpak
+
+
+def _flatpak_list(window) -> Adw.PreferencesPage:
+    page = common.preferences_page()
+    group = common.group(T("repos.flatpak_title"), T("repos.flatpak_sub"))
+    if not has_tool("flatpak"):
+        group.add(
+            common.row(T("error.tool_missing_row", tool="flatpak"), T("repos.flatpak_missing_sub"), "dialog-warning-symbolic")
+        )
+        page.add(group)
+        return page
+
+    group.add(window.cmd_row("repo.flatpak-remotes", icon="view-list-symbolic"))
+
+    remotes = packages.read_flatpak_remotes(window.runner)
+    if not remotes:
+        group.add(common.row(T("repos.fp_none_title"), T("repos.fp_none_sub"), "network-offline-symbolic"))
+    for remote in remotes:
+        subtitle = remote.url
+        if not remote.enabled:
+            subtitle += " · " + T("repos.disabled")
+        row = common.row(remote.name, subtitle, "network-server-symbolic")
+        row.set_subtitle_selectable(True)
+
+        def make_remote_toggle(target=remote):
+            switch = Gtk.Switch(active=target.enabled, valign=Gtk.Align.CENTER, tooltip_text=T("repos.toggle_tip"))
+
+            def on_toggle(widget, _param) -> None:
+                active = bool(widget.get_active())
+                cmd_id = "repo.flatpak-enable" if active else "repo.flatpak-disable"
+                if not window.run_cmd(cmd_id, name=target.name, refresh=True):
+                    widget.set_active(target.enabled)
+
+            switch.connect("notify::active", on_toggle)
+            return switch
+
+        row.add_suffix(make_remote_toggle())
+        row.add_suffix(
+            common.suffix_button(
+                "user-trash-symbolic",
+                T("repos.delete_tip"),
+                lambda target=remote: window.run_cmd(
+                    "repo.flatpak-delete", name=target.name, confirm=True, refresh=True
+                ),
+            )
+        )
+        group.add(row)
+    page.add(group)
+    return page
+
+
+def _flatpak_add(window) -> Adw.PreferencesPage:
+    page = common.preferences_page()
+    group = common.group(T("repos.fp_manual_title"), T("repos.fp_manual_sub"))
+    if not has_tool("flatpak"):
+        group.add(
+            common.row(T("error.tool_missing_row", tool="flatpak"), T("repos.flatpak_missing_sub"), "dialog-warning-symbolic")
+        )
+        page.add(group)
+        return page
+
+    group.add(window.cmd_row("repo.flatpak-add-flathub", icon="list-add-symbolic"))
+
+    manual = Adw.ExpanderRow(title=T("repos.fp_manual_title"), subtitle=T("repos.fp_manual_sub"))
+    manual.add_prefix(Gtk.Image.new_from_icon_name("list-add-symbolic"))
+    name_entry = Adw.EntryRow(title=T("repos.fp_field_name"))
+    url_entry = Adw.EntryRow(title=T("repos.fp_field_url"))
+    for entry in (name_entry, url_entry):
+        entry.set_show_apply_button(False)
+    manual.add_row(name_entry)
+    manual.add_row(url_entry)
+    manual_action = Adw.ActionRow(title=T("repos.fp_manual_action"), subtitle=T("repos.fp_manual_action_sub"))
+
+    def add_remote(*_args) -> None:
+        name = name_entry.get_text().strip()
+        url = url_entry.get_text().strip()
+        if not ID_PATTERN.match(name):
+            window.toast(T("repos.invalid_name"))
+            name_entry.grab_focus()
+            return
+        if not URL_PATTERN.match(url):
+            window.toast(T("repos.invalid_url"))
+            url_entry.grab_focus()
+            return
+        window.run_cmd("repo.flatpak-add", name=name, url=url, refresh=True)
+
+    manual_action.add_suffix(common.text_button(T("action.add"), add_remote, suggested=True))
+    manual.add_row(manual_action)
+    group.add(manual)
+    page.add(group)
+    return page
+
+
+def _open(window, title_key: str, builder) -> None:
+    window.push_subpage(T(title_key), T("section.repos"), builder)
+
+
+def build(window) -> Adw.NavigationPage:
+    cards = [
+        ("network-server-symbolic", T("repos.dnf_title"), T("repos.hub_rpm_sub"), lambda: _open(window, "repos.dnf_title", _rpm_list)),
+        ("list-add-symbolic", T("repos.manual_title"), T("repos.hub_rpm_add_sub"), lambda: _open(window, "repos.manual_title", _rpm_add)),
+        ("application-x-addon-symbolic", T("repos.flatpak_title"), T("repos.hub_flatpak_sub"), lambda: _open(window, "repos.flatpak_title", _flatpak_list)),
+        ("list-add-symbolic", T("repos.fp_manual_title"), T("repos.hub_flatpak_add_sub"), lambda: _open(window, "repos.fp_manual_title", _flatpak_add)),
+    ]
+    return common.hub_page(window, T("section.repos"), T("repos.subtitle"), T("hub.intro"), cards)

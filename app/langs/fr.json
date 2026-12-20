@@ -1,6 +1,5 @@
 {
   "_comment": "Textes français de PS5 Fedora - System Manager",
-
   "section.home": "Accueil",
   "section.apps": "Applications",
   "section.dnf": "DNF",
@@ -10,22 +9,18 @@
   "section.appimage": "AppImage",
   "section.system": "Système",
   "section.about": "À propos",
-
   "source.dnf": "DNF",
-  "source.flatpak": "Flathub",
+  "source.flatpak": "Flatpak",
   "source.pacman": "Pacman",
   "source.appimage": "AppImage",
-
   "tool.dnf": "DNF (gestionnaire de paquets Fedora)",
   "tool.flatpak": "Flatpak (applications en bac à sable)",
   "tool.pacman": "Pacman (gestionnaire de paquets Arch)",
   "tool.present": "Outil présent sur le système",
   "tool.absent": "Outil non installé",
-
   "state.installed": "Installé",
   "state.not_installed": "Non installé",
   "state.absent": "Absent",
-
   "action.run": "Exécuter",
   "action.add": "Ajouter",
   "action.cancel": "Annuler",
@@ -40,10 +35,8 @@
   "action.uninstall": "Désinstaller",
   "action.update": "Mettre à jour",
   "action.update_all": "Tout mettre à jour",
-
   "file.filter": "Fichiers acceptés",
   "file.placeholder": "fichier",
-
   "ph.package": "nom du paquet",
   "ph.packages": "paquet1 paquet2",
   "ph.group": "nom du groupe",
@@ -54,7 +47,6 @@
   "ph.remote": "flathub",
   "ph.service": "sshd.service",
   "ph.transaction_id": "numéro",
-
   "error.busy": "Une commande est déjà en cours. Attends la fin ou arrête-la.",
   "error.file_dialog": "Impossible d'ouvrir le sélecteur de fichier.",
   "error.input_required": "Saisis d'abord une valeur dans le champ.",
@@ -64,13 +56,10 @@
   "error.tool_missing_body": "{tool} n'est pas installé sur ce système : {what} ne peut pas être utilisé pour l'instant.",
   "error.tool_missing_row": "« {tool} » est introuvable",
   "error.tool_missing_row_sub": "Les boutons de cette page restent inactifs tant que l'outil n'est pas installé.",
-
   "confirm.command_body": "La commande suivante va être lancée :\n\n{command}",
-
   "toast.done": "Terminé avec succès.",
   "toast.cancelled": "Commande interrompue.",
   "toast.failed": "La commande a échoué (code {code}).",
-
   "terminal.title": "Terminal",
   "terminal.toggle": "Afficher ou masquer le terminal",
   "terminal.stop": "Arrêter la commande",
@@ -79,7 +68,6 @@
   "terminal.close": "Fermer le terminal",
   "terminal.copied": "Sortie copiée dans le presse-papiers.",
   "terminal.hint": "Les commandes lancées et leur résultat s'affichent ici.",
-
   "home.hero_sub": "Gestion complète de Fedora — version {version}",
   "home.tab.info": "Informations",
   "home.tab.updates": "Mises à jour",
@@ -115,7 +103,6 @@
   "home.animations": "Animations",
   "home.animations_sub": "Effets de transition de l'interface",
   "home.settings": "Réglages généraux",
-
   "manager.version": "Version installée",
   "manager.available": "Mise à jour disponible",
   "manager.update_found": "Version {version} disponible",
@@ -132,7 +119,6 @@
   "manager.auto_check_sub": "Recherche une nouvelle version à l'ouverture",
   "manager.uninstall_app": "Désinstaller System Manager",
   "manager.uninstall_app_sub": "Retire l'application de /opt et supprime le lanceur du menu",
-
   "theme.system": "Comme le bureau",
   "theme.light": "Clair",
   "theme.dark": "Sombre",
@@ -146,13 +132,11 @@
   "accent.pink": "Rose",
   "accent.purple": "Violet",
   "accent.slate": "Ardoise",
-
   "updater.checking": "Vérification des mises à jour de l'application",
   "updater.updating": "Mise à jour de System Manager",
   "updater.uninstalling": "Désinstallation de System Manager",
   "updater.available_msg": "Une mise à jour est disponible : version {version}.",
   "updater.uptodate_msg": "System Manager est à jour.",
-
   "changelog.title": "Notes de version",
   "changelog.subtitle": "Changelog",
   "changelog.empty": "Aucune note de version",
@@ -160,7 +144,6 @@
   "changelog.release": "Version {version}",
   "changelog.current": "Version actuelle",
   "changelog.released": "Publiée le {date}",
-
   "apps.subtitle": "Recherche unifiée en tuiles",
   "apps.search_placeholder": "Tape le nom d'une application puis appuie sur Entrée (ex. : firefox, vlc, gimp)",
   "apps.searching": "Recherche de « {term} » dans DNF, Flatpak et Pacman…",
@@ -177,7 +160,6 @@
   "apps.tile_hint": "Voir la fiche",
   "apps.tile_search_title": "Recherche visuelle par tuiles",
   "apps.tile_search_sub": "Ouvre la page Applications : tape un nom et clique sur une tuile",
-
   "detail.actions": "Actions",
   "detail.actions_sub": "Chaque bouton lance la commande correspondante dans le terminal",
   "detail.details": "Détails",
@@ -187,7 +169,6 @@
   "detail.version": "Version",
   "detail.state": "État",
   "detail.terminal_hint": "Le résultat des commandes s'affiche dans le terminal, à droite. Le bouton Actualiser de la barre de titre met la fiche à jour.",
-
   "dnf.subtitle": "Gestionnaire de paquets Fedora",
   "dnf.g_updates": "Mises à jour",
   "dnf.g_updates_sub": "Vérifie, installe et synchronise les mises à jour du système",
@@ -201,7 +182,6 @@
   "dnf.g_history_sub": "Consulte les transactions passées et annule-les si besoin",
   "dnf.g_clean": "Nettoyage",
   "dnf.g_clean_sub": "Vide le cache et reconstruit les métadonnées",
-
   "flatpak.subtitle": "Applications en bac à sable (Flathub)",
   "flatpak.g_updates": "Mises à jour",
   "flatpak.g_updates_sub": "Mets à jour toutes les applications Flatpak ou une seule",
@@ -215,7 +195,6 @@
   "flatpak.g_search_sub": "Cherche une application sur Flathub et les autres dépôts",
   "flatpak.g_maintenance": "Entretien",
   "flatpak.g_maintenance_sub": "Répare l'installation, actualise le magasin et consulte l'historique",
-
   "pacman.subtitle": "Gestionnaire de paquets Arch Linux",
   "pacman.g_updates": "Mises à jour",
   "pacman.g_updates_sub": "Synchronise les bases et mets à jour le système",
@@ -229,7 +208,6 @@
   "pacman.g_clean_sub": "Vide le cache des paquets et vérifie la base locale",
   "pacman.fedora_note_title": "À propos de Pacman sur Fedora",
   "pacman.fedora_note": "Fedora utilise DNF, pas Pacman. Cette page est prête pour une machine Arch (ou une machine où Pacman est installé) : les boutons restent inactifs tant que l'outil « pacman » est absent.",
-
   "repos.subtitle": "Dépôts RPM et dépôts Flatpak",
   "repos.dnf_title": "Dépôts RPM (DNF)",
   "repos.dnf_sub": "Active, désactive, ajoute ou supprime les dépôts de /etc/yum.repos.d",
@@ -268,7 +246,6 @@
   "repos.fp_manual_action_sub": "Flatpak demande l'autorisation (polkit) si nécessaire",
   "repos.fp_none_title": "Aucun dépôt Flatpak",
   "repos.fp_none_sub": "Ajoute Flathub en un clic pour installer des applications Flatpak.",
-
   "appimage.subtitle": "Applications portables AppImage",
   "appimage.add_title": "Ajouter une AppImage",
   "appimage.add_sub": "Depuis un fichier déjà présent sur l'ordinateur, ou depuis un lien de téléchargement",
@@ -307,7 +284,6 @@
   "appimage.open_folder": "Ouvrir le dossier des AppImages",
   "appimage.file_name": "Nom du fichier",
   "appimage.size": "Taille",
-
   "system.subtitle": "Maintenance complète du système",
   "system.g_info": "Informations système",
   "system.g_info_sub": "Vue d'ensemble : système, noyau, disque et mémoire",
@@ -332,7 +308,6 @@
   "system.g_kernel_sub": "Mises à jour de micrologiciel (fwupd) et reconstruction de l'initramfs",
   "system.g_rpm": "Paquets RPM",
   "system.g_rpm_sub": "Interroge la base RPM locale : paquets installés, fichiers, propriétaire, intégrité",
-
   "about.subtitle": "Version et informations",
   "about.version": "Version {version}",
   "about.links": "Liens",
@@ -346,5 +321,17 @@
   "about.tools_sub": "DNF, Flatpak, Pacman, RPM, systemd, firewalld, fwupd, AppImage",
   "about.credits": "Crédits",
   "about.credits_sub": "Projet PS5 Fedora",
-  "about.author": "Auteur"
+  "about.author": "Auteur",
+  "hub.intro": "Choisis une catégorie : chaque carte ouvre un menu simple, avec un bouton par action.",
+  "source.rpm": "RPM",
+  "apps.installed_desc": "Tes applications installées, avec leur icône. Clique sur une tuile pour ouvrir sa fiche.",
+  "apps.hint_search": "Pour installer une nouvelle application, tape son nom dans la barre de recherche ci-dessus.",
+  "home.auto_update": "Mises à jour automatiques",
+  "home.auto_update_sub": "Installer les nouvelles versions de System Manager au démarrage",
+  "apps.installed_empty_filter": "Aucune application installée pour cette source.",
+  "repos.hub_rpm_sub": "Voir, activer, désactiver ou supprimer tes dépôts de paquets RPM",
+  "repos.hub_rpm_add_sub": "Ajouter un dépôt RPM depuis un lien .repo ou en le remplissant à la main",
+  "repos.hub_flatpak_sub": "Voir les dépôts Flatpak (Flathub, autres) et les activer ou les désactiver",
+  "repos.hub_flatpak_add_sub": "Ajouter Flathub en un clic ou un autre dépôt Flatpak avec son adresse",
+  "updater.auto_start": "Mise à jour automatique vers la version {version}…"
 }

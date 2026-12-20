@@ -33,6 +33,8 @@ class Pkg:
     installed: bool = False
     remote: str = "flathub"
     version: str = ""
+    icon: str = ""
+    command: str = ""
 
 
 @dataclass
@@ -297,9 +299,155 @@ def installed_flatpak_pkgs(runner: Runner) -> list[Pkg]:
                 installed=True,
                 remote=meta["origin"] or "flathub",
                 version=meta["version"],
+                icon=app_id,
             )
         )
     return items
+
+
+# ---------------------------------------------------- applications de bureau
+
+# Dossiers de fichiers .desktop : (dossier, source).
+DESKTOP_DIRS = (
+    ("/usr/share/applications", "rpm"),
+    ("/var/lib/flatpak/exports/share/applications", "flatpak"),
+    ("~/.local/share/flatpak/exports/share/applications", "flatpak"),
+    ("~/.local/share/applications", "rpm"),
+)
+
+# Icônes exportées par les applications Flatpak installées.
+FLATPAK_ICON_ROOTS = (
+    "~/.local/share/flatpak/exports/share/icons/hicolor",
+    "/var/lib/flatpak/exports/share/icons/hicolor",
+)
+
+FIELD_CODES = ("%U", "%u", "%F", "%f", "%D", "%d", "%n", "%N", "%i", "%c", "%k", "%v", "%m")
+
+
+@dataclass
+class DesktopApp:
+    """Application visible dans le menu du bureau (fichier .desktop)."""
+
+    name: str
+    icon: str
+    app_id: str
+    source: str  # "rpm", "flatpak" ou "appimage"
+    path: Path
+    comment: str = ""
+    command: str = ""
+
+
+def _clean_exec(value: str) -> str:
+    """Premier mot de la commande Exec (le programme lancé)."""
+    tokens = []
+    for raw in value.split():
+        if raw in FIELD_CODES or raw.startswith("%"):
+            continue
+        tokens.append(raw.strip("'\""))
+    while tokens and (tokens[0] == "env" or "=" in tokens[0] and "/" not in tokens[0]):
+        tokens.pop(0)
+    return tokens[0] if tokens else ""
+
+
+def _parse_desktop_file(path: Path) -> dict[str, str] | None:
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    data: dict[str, str] = {}
+    in_entry = False
+    for raw in text.splitlines():
+        line = raw.strip()
+        if line.startswith("["):
+            in_entry = line == "[Desktop Entry]"
+            continue
+        if not in_entry or not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        data.setdefault(key.strip(), value.strip())
+    if data.get("Type", "Application") != "Application":
+        return None
+    if data.get("NoDisplay", "").lower() == "true" or data.get("Hidden", "").lower() == "true":
+        return None
+    if not data.get("Name"):
+        return None
+    return data
+
+
+def desktop_apps() -> list[DesktopApp]:
+    """Applications du menu du bureau : RPM, Flatpak et AppImage installées."""
+    apps: list[DesktopApp] = []
+    seen: set[str] = set()
+    for directory_text, source in DESKTOP_DIRS:
+        directory = Path(directory_text).expanduser()
+        try:
+            files = sorted(directory.glob("*.desktop"))
+        except OSError:
+            continue
+        for path in files:
+            stem = path.stem
+            if source == "rpm":
+                # Les raccourcis créés par l'application pour les AppImage.
+                if stem.startswith("sysm-"):
+                    source_for_file = "appimage"
+                elif directory_text.startswith("~"):
+                    source_for_file = "user"
+                else:
+                    source_for_file = "rpm"
+            else:
+                source_for_file = source
+            data = _parse_desktop_file(path)
+            if data is None:
+                continue
+            key = f"{source_for_file}:{stem}"
+            if key in seen:
+                continue
+            seen.add(key)
+            command = _clean_exec(data.get("Exec", ""))
+            final_source = "rpm" if source_for_file == "user" else source_for_file
+            apps.append(
+                DesktopApp(
+                    name=data["Name"],
+                    icon=data.get("Icon", ""),
+                    app_id=stem,
+                    source=final_source,
+                    path=path,
+                    comment=data.get("Comment", ""),
+                    command=command,
+                )
+            )
+    return apps
+
+
+def installed_desktop_pkgs() -> list[Pkg]:
+    """Applications installées prêtes pour les tuiles (RPM, Flatpak, AppImage)."""
+    items: list[Pkg] = []
+    seen: set[str] = set()
+    for app in desktop_apps():
+        if app.source == "flatpak":
+            ident = app.app_id
+            key = f"flatpak:{ident}"
+        elif app.source == "appimage":
+            ident = app.app_id
+            key = f"appimage:{ident}"
+        else:
+            ident = app.command or app.app_id
+            key = f"dnf:{ident}"
+        if key in seen:
+            continue
+        seen.add(key)
+        items.append(
+            Pkg(
+                app.source,
+                app.name,
+                ident=ident,
+                summary=app.comment,
+                installed=True,
+                icon=app.icon or (app.app_id if app.source == "flatpak" else ""),
+                command=app.command,
+            )
+        )
+    return sorted(items, key=lambda pkg: pkg.name.lower())
 
 
 # ------------------------------------------------------------ dépôts DNF
