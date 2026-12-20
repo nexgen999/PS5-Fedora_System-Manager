@@ -1,5 +1,14 @@
 # Release notes
 
+## 0.5.5 - 2026-12-20
+
+### Reliable light/dark theme and checked icons
+
+- **Forced theme**: the **Light** and **Dark** modes in the settings now force the application theme, even if the desktop uses the other theme or sets `GTK_THEME=Adwaita:dark`. The **System** mode still follows the desktop.
+- **Pill colours**: Installed (green), Update (orange) and error (red) pills use the theme colours: they stay readable in both light and dark.
+- **Icons**: two icons missing from the standard theme were replaced (`emblem-synchronizing-symbolic`, `software-update-available-symbolic`). Every application icon exists in Adwaita.
+- **README**: updated (version 0.5.5, new visual lists, application page, AppImage, theme, restart after update) with new screenshots.
+
 ## 0.5.4 - 2026-12-20
 
 ### No more blue background around icons

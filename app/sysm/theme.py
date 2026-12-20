@@ -6,6 +6,7 @@ l'application (onglet « Réglages » de l'accueil) prennent le dessus.
 
 from __future__ import annotations
 
+import os
 import subprocess
 
 import gi
@@ -48,18 +49,19 @@ APP_CSS = """
     color: @accent_color;
 }
 .sysm-pill.update {
-    background-color: alpha(#e5a50a, 0.22);
+    background-color: alpha(@warning_color, 0.22);
+    color: @warning_color;
 }
 .sysm-pill.muted {
     color: alpha(@window_fg_color, 0.55);
 }
 .sysm-pill.error {
-    background-color: alpha(#e01b24, 0.18);
-    color: #c01c28;
+    background-color: alpha(@error_color, 0.18);
+    color: @error_color;
 }
 .sysm-pill.ok {
-    background-color: alpha(#2ec27e, 0.20);
-    color: #1a7f37;
+    background-color: alpha(@success_color, 0.20);
+    color: @success_color;
 }
 .sysm-release {
     font-size: 1.15em;
@@ -161,14 +163,11 @@ button.sysm-hub-card:active {
     padding: 3px 12px;
     font-weight: 600;
 }
-.sysm-group-installed {
-    color: #2ec27e;
-}
 .sysm-visual-list {
     background-color: transparent;
 }
 .sysm-group-installed {
-    color: #2ec27e;
+    color: @success_color;
 }
 """
 
@@ -212,6 +211,18 @@ class ThemeSync:
 
     def set_mode(self, mode: str) -> None:
         """``system`` suit GNOME, ``light`` et ``dark`` forcent le mode."""
+        if mode in ("light", "dark"):
+            # Un GTK_THEME force par le bureau (Adwaita:dark...) empeche
+            # Libadwaita de changer de variante : on reprend la main.
+            for key in ("GTK_THEME", "GTK_THEME_DARK"):
+                os.environ.pop(key, None)
+            gtk_settings = Gtk.Settings.get_default()
+            if gtk_settings is not None:
+                try:
+                    if str(gtk_settings.get_property("gtk-theme-name") or "") != "Adwaita":
+                        gtk_settings.set_property("gtk-theme-name", "Adwaita")
+                except (AttributeError, TypeError):
+                    pass
         if mode == "light":
             self.style_manager.set_color_scheme(Adw.ColorScheme.PREFER_LIGHT)
         elif mode == "dark":

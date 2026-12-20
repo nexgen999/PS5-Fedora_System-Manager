@@ -61,6 +61,15 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     query = os.environ.get("PS5SM_QUERY", "")
+    # Theme force dans l'application : ignorer un GTK_THEME sombre du bureau
+    # (Libadwaita choisit alors lui-meme la variante claire ou sombre).
+    try:
+        early_config = paths.load_config()
+    except Exception:  # noqa: BLE001 - configuration illisible
+        early_config = {}
+    if str(early_config.get("theme") or "system") in ("light", "dark"):
+        os.environ.pop("GTK_THEME", None)
+        os.environ.pop("GTK_THEME_DARK", None)
     application = SystemManagerApplication(args.page or None, query)
     return application.run([sys.argv[0], *remaining])
 

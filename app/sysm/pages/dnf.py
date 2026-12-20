@@ -45,7 +45,7 @@ def _updates(window) -> Adw.PreferencesPage:
     group.add(
         window.arg_row("dnf.upgrade-pkg", placeholder=T("ph.package"), icon="software-update-available-symbolic")
     )
-    group.add(window.cmd_row("dnf.distro-sync", icon="view-synchronize-symbolic", confirm=True))
+    group.add(window.cmd_row("dnf.distro-sync", icon="emblem-synchronizing-symbolic", confirm=True))
     group.add(window.arg_row("dnf.downgrade", placeholder=T("ph.package"), icon="go-down-symbolic", confirm=True))
     page.add(group)
     return page

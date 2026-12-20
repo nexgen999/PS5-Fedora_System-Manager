@@ -118,7 +118,7 @@ def _information(window) -> Gtk.Widget:
     box = common.column()
 
     about = common.group(T("home.app"), T("home.app_sub"))
-    about.add(common.row(T("manager.version"), paths.APP_VERSION, "system-software-update-symbolic"))
+    about.add(common.row(T("manager.version"), paths.APP_VERSION, "software-update-available-symbolic"))
     update = window.app_update
     about.add(
         common.row(
@@ -209,7 +209,7 @@ def _updates(window) -> Gtk.Widget:
     box = common.column()
 
     app_group = common.group(T("home.updates"), T("home.updates_app_sub"))
-    app_group.add(common.row(T("manager.version"), paths.APP_VERSION, "system-software-update-symbolic"))
+    app_group.add(common.row(T("manager.version"), paths.APP_VERSION, "software-update-available-symbolic"))
     update = window.app_update
     app_group.add(
         common.row(

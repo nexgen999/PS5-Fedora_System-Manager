@@ -150,7 +150,7 @@ def _clock(window) -> Adw.PreferencesPage:
     page = common.preferences_page()
     group = common.group(T("system.g_clock"), T("system.g_clock_sub"))
     group.add(window.cmd_row("sys.timedatectl", icon="document-open-recent-symbolic"))
-    group.add(window.cmd_row("sys.ntp-on", icon="view-synchronize-symbolic", confirm=True))
+    group.add(window.cmd_row("sys.ntp-on", icon="emblem-synchronizing-symbolic", confirm=True))
     group.add(window.arg_row("sys.timezone", placeholder="Europe/Paris", icon="network-server-symbolic", confirm=True))
     page.add(group)
     return page

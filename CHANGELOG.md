@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.5.5 - 2026-12-20
+
+### Thème clair/sombre fiable et icônes vérifiées
+
+- **Thème forcé** : les modes **Clair** et **Sombre** des réglages forcent maintenant le thème de l'application, même si le bureau est dans l'autre thème ou impose `GTK_THEME=Adwaita:dark`. Le mode **Système** continue de suivre le bureau.
+- **Couleurs des pastilles** : les pastilles Installé (vert), Mise à jour (orange) et erreur (rouge) utilisent les couleurs du thème : elles restent lisibles en clair comme en sombre.
+- **Icônes** : deux icônes absentes du thème standard ont été remplacées (`emblem-synchronizing-symbolic`, `software-update-available-symbolic`). Toutes les icônes de l'application existent dans Adwaita.
+- **README** : mis à jour (version 0.5.5, nouvelles listes visuelles, fiche d'application, AppImage, thème, redémarrage après mise à jour) et nouvelles captures d'écran.
+
 ## 0.5.4 - 2026-12-20
 
 ### Plus de fond bleu autour des icônes

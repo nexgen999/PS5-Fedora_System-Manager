@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.5.4-3C6EB4" alt="Version 0.5.4">
+  <img src="https://img.shields.io/badge/version-0.5.5-3C6EB4" alt="Version 0.5.5">
   <img src="https://img.shields.io/badge/Fedora-45-51A2DA?logo=fedora&logoColor=white" alt="Fedora 45">
   <img src="https://img.shields.io/badge/GTK4-Libadwaita-4A86CF" alt="GTK4 et Libadwaita">
   <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python">
@@ -55,8 +55,11 @@ terminal, à droite.
 - Trois onglets : **Informations**, **Mises à jour** et **Réglages**.
 - Bouton **Vérifier les mises à jour**, bouton **Mettre à jour** l'application, liste
   des nouveautés (**changelog**), lien vers le dépôt, désinstallation.
+- Après une mise à jour réussie, l'application se ferme et redémarre seule avec la
+  nouvelle version.
 - État du système : version de Fedora, noyau, présence de DNF, Flatpak et Pacman.
-- Réglages : thème (clair / sombre / bureau), couleur d'accentuation, animations,
+- Réglages : thème (**Clair** et **Sombre** forcent le mode même si le bureau est dans
+  l'autre thème, **Système** suit le bureau), couleur d'accentuation, animations,
   langue, terminal ouvert au lancement, vérification au démarrage.
 
 ### Applications : recherche en tuiles
@@ -64,9 +67,16 @@ terminal, à droite.
 - Tape un nom, appuie sur Entrée : l'application lance `dnf search`, `flatpak search`
   et `pacman -Ss` en même temps et affiche les résultats en **tuiles**.
 - Filtres par source (Toutes, DNF, Flathub, Pacman), pastille « Installé ».
-- Un clic sur une tuile ouvre sa **page dédiée** : installer, mettre à jour,
-  désinstaller, lancer, fiche, fichiers.
-- Sans recherche, la page affiche les applications Flatpak déjà installées.
+- Un clic sur une tuile ouvre sa **page dédiée** :
+  - un **bandeau** gris avec l'icône, le nom, la description et les pastilles source,
+    état (**Installé** en vert / **Non installé**) et **numéro de version** réel
+    (`rpm -q`, `flatpak info` ou `pacman -Q`) ;
+  - la partie **Gérer l'application** : installer, lancer, mettre à jour, désinstaller,
+    fiche, fichiers. Les actions s'adaptent à l'état (pas de bouton Installer si
+    l'application est déjà installée) ;
+  - un bouton **ⓘ** à droite de la barre de titre ouvre la sous-page **Informations**
+    (source, identifiant, dépôt, version, état).
+- Sans recherche, la page affiche les applications déjà installées.
 
 ### DNF
 
@@ -74,8 +84,15 @@ terminal, à droite.
   mises à jour de sécurité, paquet précis, synchronisation avec les dépôts, rétrograder.
 - **Installer** : un ou plusieurs paquets, réinstaller, fichier `.rpm` local, groupes.
 - **Désinstaller** : paquet, groupe, paquets orphelins (`autoremove`).
-- **Rechercher** : `dnf search`, `dnf info`, listes installés / disponibles,
-  `dnf provides`, fichiers d'un paquet.
+- **Rechercher** : `dnf search`, `dnf info`, `dnf provides`.
+- **Paquets installés** : liste visuelle (version · dépôt) avec bouton supprimer.
+- **Paquets disponibles** : tape un nom, appuie sur Entrée : les paquets des dépôts
+  s'affichent avec version, dépôt et bouton **Installer**.
+- **Groupes de paquets** : tous les groupes de `dnf group list` (français ou anglais,
+  dnf4 ou dnf5), triés par ordre alphabétique, avec champ de filtre, coche verte +
+  pastille **Installé** + bouton supprimer, ou pastille **Non installé** + bouton
+  **Installer**. Les lignes techniques (« Repositories loaded. », identifiants,
+  ligne de résumé) ne sont plus affichées.
 - **Historique** : liste, détail, annulation (`undo`), retour arrière (`rollback`).
 - **Nettoyage** : `dnf clean all`, `dnf makecache`.
 
@@ -84,7 +101,11 @@ terminal, à droite.
 - Mises à jour (toutes ou une seule), installation (dépôt + identifiant, fichier
   `.flatpak` / `.flatpakref`, ajout de Flathub).
 - Désinstallation : application, application et ses données, runtimes inutilisés, tout.
-- Listes, fiche, permissions, lancement, arrêt, recherche.
+- **Applications installées** : liste visuelle avec icône, version, dépôt, bouton
+  **Lancer** et bouton supprimer.
+- **Rechercher une application** : recherche visuelle sur Flathub avec icône, pastille
+  **Installé** ou bouton **Installer**.
+- Fiche, permissions, lancement, arrêt.
 - Entretien : réparation (utilisateur / système), métadonnées appstream, historique.
 
 ### Pacman
@@ -92,7 +113,10 @@ terminal, à droite.
 - Mises à jour : liste des paquets à mettre à jour, `-Syu`, `-Su`, `-Sy`.
 - Installer : `-S`, paquet local `-U`, téléchargement seul `-Sw`.
 - Désinstaller : `-R`, `-Rns`, orphelins.
-- Rechercher : `-Ss`, `-Qs`, `-Q`, `-Qe`, `-Qi`, `-Ql`, `-Qo`.
+- **Rechercher un paquet** : liste visuelle (`pacman -Ss`) avec bouton **Installer**
+  ou pastille **Installé**.
+- **Paquets installés** : liste visuelle (`pacman -Q`) avec bouton supprimer.
+- Autres : `-Qs`, `-Qe`, `-Qi`, `-Ql`, `-Qo`.
 - Nettoyage : `-Sc`, `-Scc`, vérification de la base.
 
 > Sur Fedora, Pacman n'est pas installé : la page reste visible avec un message clair
@@ -115,8 +139,11 @@ terminal, à droite.
   et rendu exécutable.
 - **Depuis un lien de téléchargement** : coller l'URL du fichier, le téléchargement est
   suivi dans le terminal (barre de progression), le fichier est vérifié puis rendu exécutable.
-- Chaque AppImage installée est une **tuile** avec sa page dédiée : lancer, rendre
-  exécutable, créer / retirer le raccourci du menu, ouvrir le dossier, supprimer.
+- Chaque AppImage installée est une **tuile** avec sa page dédiée : un bandeau gris
+  (icône, nom, chemin, pastilles **AppImage**, **Exécutable**, **Raccourci**, taille),
+  la partie **Gérer l'AppImage** (lancer, rendre exécutable, créer / retirer le
+  raccourci du menu, ouvrir le dossier, supprimer) et un bouton **ⓘ** dans la barre
+  de titre pour les informations (chemin complet, taille, état, fichier de raccourci).
 
 ### Système
 
@@ -143,7 +170,12 @@ terminal, à droite.
 
 - Français et anglais complets (le changement de langue est immédiat).
 - D'autres langues s'ajoutent en déposant un fichier `app/langs/<code>.json`.
-- Thème clair / sombre / comme le bureau, couleur d'accentuation, animations.
+- Thème **Clair** / **Sombre** / **Système** : les modes Clair et Sombre forcent le
+  thème de l'application, même si le bureau (GNOME, KDE…) est réglé dans l'autre
+  thème. Le mode Système suit le bureau.
+- Couleur d'accentuation, animations.
+- Icônes : toutes les icônes viennent du thème standard (Adwaita), sans fond bleu
+  autour des icônes des menus.
 
 ## Installation
 
@@ -188,7 +220,8 @@ ps5-system-manager
 
 ### Mise à jour
 
-- Depuis l'application : **Accueil → Mises à jour → Mettre à jour**.
+- Depuis l'application : **Accueil → Mises à jour → Mettre à jour**. Une fois la mise
+  à jour terminée, l'application se ferme et redémarre toute seule.
 - Ou à la main : `git pull` dans le dépôt puis `sudo ./app/install.sh` à nouveau.
 
 ### Désinstallation
