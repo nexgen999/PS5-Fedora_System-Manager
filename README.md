@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.5.6-3C6EB4" alt="Version 0.5.6">
+  <img src="https://img.shields.io/badge/version-0.5.7-3C6EB4" alt="Version 0.5.7">
   <img src="https://img.shields.io/badge/Fedora-45-51A2DA?logo=fedora&logoColor=white" alt="Fedora 45">
   <img src="https://img.shields.io/badge/GTK4-Libadwaita-4A86CF" alt="GTK4 et Libadwaita">
   <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python">
@@ -149,6 +149,16 @@ terminal, à droite.
   et rendu exécutable.
 - **Depuis un lien de téléchargement** : coller l'URL du fichier, le téléchargement est
   suivi dans le terminal (barre de progression), le fichier est vérifié puis rendu exécutable.
+- **Dépôts d'AppImages** : ajouter un dépôt **GitHub**, **GitLab**, **Forgejo / Gitea**
+  (Codeberg…) ou un lien direct vers un `.AppImage`. La liste est enregistrée dans
+  `~/.config/ps5-system-manager/appimage_sources.json` et **conservée entre les mises à
+  jour** de l'application (l'installateur ne touche jamais à ce dossier).
+  - **Gérer mes dépôts** : ajouter ou retirer un dépôt, choisir une **icône
+    personnalisée** (PNG, SVG, JPG, WebP) quand l'AppImage n'en a pas.
+  - **Voir les AppImages** d'un dépôt : installer une version, mettre à jour,
+    désinstaller. Seules les vraies AppImages publiées dans les versions sont listées.
+  - **Mises à jour des AppImages** : vérifie les nouvelles versions des AppImages liées
+    à un dépôt (comparaison de version par famille de fichier) et propose **Mettre à jour**.
 - Chaque AppImage installée est une **tuile** avec sa page dédiée : un bandeau gris
   (icône, nom, chemin, pastilles **AppImage**, **Exécutable**, **Raccourci**, taille),
   la partie **Gérer l'AppImage** (lancer, rendre exécutable, créer / retirer le
@@ -273,6 +283,7 @@ ou **Accueil → Informations → Désinstaller System Manager**.
 │       ├── runner.py               # exécution (pkexec), journal, écriture root
 │       ├── packages.py             # requêtes DNF / Flatpak / Pacman, lecture des dépôts
 │       ├── appimage.py             # AppImages : scan, téléchargement, raccourcis
+│       ├── appimage_sources.py     # dépôts d'AppImages (GitHub, GitLab, Forgejo, lien)
 │       ├── updater.py              # mise à jour de l'application
 │       ├── net.py                  # téléchargements avec progression
 │       ├── i18n.py, theme.py, paths.py, sections.py, changelog.py, terminal.py

@@ -1,5 +1,17 @@
 # Journal des versions
 
+## 0.5.7 - 2026-12-20
+
+### Dépôts d'AppImages (GitHub, GitLab, Forgejo, lien direct)
+
+- **Dépôts d'AppImages** : un groupe en tête de la page AppImage pour **Gérer mes dépôts** et **Vérifier les mises à jour**.
+- **GitHub, GitLab, Forgejo / Gitea (Codeberg…) ou lien direct** vers un `.AppImage` : l'adresse est reconnue automatiquement, les versions publiées sont lues via l'API du dépôt. Seules les vraies AppImages sont proposées.
+- **Liste sauvegardée** dans `~/.config/ps5-system-manager/appimage_sources.json` : elle survit aux mises à jour de l'application (l'installateur ne touche pas au dossier de configuration).
+- **Gestion** : ajouter ou retirer un dépôt, **icône personnalisée** (PNG, SVG, JPG, WebP) pour un dépôt sans icône, copiée dans `~/.config/ps5-system-manager/appimage_icons/`.
+- **Installer, désinstaller, mettre à jour** une AppImage depuis la liste des versions d'un dépôt. Le fichier est vérifié (ELF), rendu exécutable, son icône est extraite et le lien avec le dépôt est enregistré.
+- **Mises à jour** : « Vérifier » compare les versions des AppImages liées à un dépôt (par famille de fichier, sans la version ni l'architecture) et propose **Mettre à jour** ; l'ancien fichier est sauvegardé pendant le téléchargement et restauré en cas d'échec.
+- 42 icônes vérifiées, traductions FR / EN complètes.
+
 ## 0.5.6 - 2026-12-20
 
 ### Fiche RPM complète, Accueil enrichi et confort visuel

@@ -1,5 +1,17 @@
 # Release notes
 
+## 0.5.7 - 2026-12-20
+
+### AppImage repositories (GitHub, GitLab, Forgejo, direct link)
+
+- **AppImage repositories**: a group at the top of the AppImage page for **Manage my repositories** and **Check for updates**.
+- **GitHub, GitLab, Forgejo / Gitea (Codeberg…) or a direct link** to an `.AppImage`: the address is recognized automatically, published releases are read through the repository API. Only real AppImages are listed.
+- **Saved list** in `~/.config/ps5-system-manager/appimage_sources.json`: it survives application updates (the installer never touches the configuration folder).
+- **Management**: add or remove a repository, **custom icon** (PNG, SVG, JPG, WebP) for a repository without icon, copied into `~/.config/ps5-system-manager/appimage_icons/`.
+- **Install, uninstall, update** an AppImage from a repository release list. The file is checked (ELF), made executable, its icon is extracted and the link with the repository is saved.
+- **Updates**: "Check" compares installed AppImages linked to a repository (by file family, without version or architecture) and offers **Update**; the old file is backed up during the download and restored on failure.
+- 42 icons checked, complete FR / EN translations.
+
 ## 0.5.6 - 2026-12-20
 
 ### Complete RPM page, richer Home and visual comfort
