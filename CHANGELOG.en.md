@@ -1,5 +1,16 @@
 # Release notes
 
+## 0.3.0 - 2026-12-20
+
+### Filters, icons, repositories and automatic updates
+
+- **Applications**: source filters (All sources, DNF, Flatpak) now also filter installed applications. The Flatpak filter is called "Flatpak" (no longer "Flathub").
+- **Menu icons**: the category card icons are centred in their badge and made larger (54 px badge, 30 px icon).
+- **Repositories**: the page is now a menu of cards (RPM repositories, Add an RPM repository, Flatpak repositories, Add a Flatpak repository); each card opens its own sub-page, rebuilt after every action.
+- **AppImage**: the icon inside the AppImage is extracted and used in the tiles, the application page and the menu shortcut; automatic background extraction for AppImages already installed.
+- **Automatic updates**: new option (Home settings) to install the new System Manager version at startup; updates come from the `main` branch.
+- **Sub-pages**: they rebuild after an action (for example enabling a repository) without going back.
+
 ## 0.2.0 - 2026-12-20
 
 ### Simpler interface and fixes

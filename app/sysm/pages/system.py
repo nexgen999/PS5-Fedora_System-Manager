@@ -211,7 +211,7 @@ def build(window) -> Adw.NavigationPage:
     cards = []
     for icon, title_key, sub_key, builder in CATEGORIES:
         def open_page(builder=builder, title_key=title_key, sub_key=sub_key) -> None:
-            window.nav.push(common.subpage(window, T(title_key), T("section.system"), builder(window)))
+            window.push_subpage(T(title_key), T("section.system"), builder)
 
         cards.append((icon, T(title_key), T(sub_key), open_page))
     return common.hub_page(window, T("section.system"), T("system.subtitle"), T("hub.intro"), cards)

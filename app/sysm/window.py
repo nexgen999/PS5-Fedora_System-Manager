@@ -65,6 +65,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.sidebar_rows: dict[str, Adw.ActionRow] = {}
         self.terminal_buttons: list[Gtk.ToggleButton] = []
         self.app_update = updater.AppUpdate()
+        self._auto_update_started = False
         self.home_tab = "info"
         self.initial_query = query
         self._syncing_terminal = False
@@ -312,6 +313,18 @@ class MainWindow(Adw.ApplicationWindow):
             except Exception as exc:  # noqa: BLE001
                 self.journal.emit(str(exc), "err")
             return
+        builder = getattr(page, "sub_builder", None)
+        if builder is not None:
+            from .pages import common
+
+            title = getattr(page, "sub_title", "")
+            subtitle = getattr(page, "sub_subtitle", "")
+            self.nav.pop()
+            try:
+                self.nav.push(common.subpage(self, title, subtitle, builder(self), builder=builder))
+            except Exception as exc:  # noqa: BLE001
+                self.journal.emit(str(exc), "err")
+            return
         if self.nav.get_navigation_stack().get_n_items() <= 1:
             self._select_section(self.active_section)
 
@@ -319,6 +332,12 @@ class MainWindow(Adw.ApplicationWindow):
         """Reconstruit la section active si aucune fiche n'est ouverte."""
         if self.nav.get_navigation_stack().get_n_items() <= 1:
             self._select_section(self.active_section)
+
+    def push_subpage(self, title: str, subtitle: str, builder) -> None:
+        """Ouvre une sous-page d'un module, reconstruite après chaque action."""
+        from .pages import common
+
+        self.nav.push(common.subpage(self, title, subtitle, builder(self), builder=builder))
 
     def open_app(self, pkg) -> None:
         from .pages import detail
@@ -708,6 +727,17 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _apply_update_state(self, update) -> bool:
         self.app_update = update or updater.AppUpdate()
+        if (
+            self.app_update.available
+            and bool(self.config.get("auto_update", True))
+            and not self._auto_update_started
+            and not self.busy
+        ):
+            # Mise à jour automatique demandée : on installe la nouvelle version.
+            self._auto_update_started = True
+            self.toast(T("updater.auto_start", version=self.app_update.version))
+            self.update_app()
+            return False
         # Seule la page d'accueil affiche l'état de mise à jour de l'application.
         if not self.busy and self.active_section == "home" and self.nav.get_navigation_stack().get_n_items() <= 1:
             self._select_section("home")

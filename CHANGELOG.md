@@ -1,5 +1,16 @@
 # Journal des versions
 
+## 0.3.0 - 2026-12-20
+
+### Filtres, icônes, dépôts et mises à jour automatiques
+
+- **Applications** : les filtres de source (Toutes les sources, DNF, Flatpak) trient aussi les applications installées. Le filtre Flatpak s'appelle « Flatpak » (et non plus « Flathub »).
+- **Icônes des menus** : les icônes des cartes de catégories sont centrées dans leur pastille et agrandies (54 px, icône 30 px).
+- **Dépôts** : la page devient un menu de cartes (Dépôts RPM, Ajouter un dépôt RPM, Dépôts Flatpak, Ajouter un dépôt Flatpak), chacune ouvrant une sous-page propre qui se rafraîchit après chaque action.
+- **AppImage** : l'icône contenue dans l'AppImage est extraite et utilisée dans les tuiles, la fiche et le raccourci du menu ; extraction automatique en arrière-plan pour les AppImages déjà installées.
+- **Mises à jour automatiques** : nouvelle option (Réglages de l'accueil) pour installer la nouvelle version de System Manager au démarrage ; mise à jour depuis la branche `main`.
+- **Sous-pages** : elles se reconstruisent après une action (par exemple activer un dépôt) sans revenir en arrière.
+
 ## 0.2.0 - 2026-12-20
 
 ### Interface simplifiée et corrections

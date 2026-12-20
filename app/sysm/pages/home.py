@@ -323,6 +323,15 @@ def _general_group(window) -> Adw.PreferencesGroup:
         )
     )
     group.add(check_row)
+
+    auto_row = common.row(T("home.auto_update"), T("home.auto_update_sub"))
+    auto_row.add_suffix(
+        common.switch(
+            bool(window.config.get("auto_update", True)),
+            lambda active: window.set_config("auto_update", active),
+        )
+    )
+    group.add(auto_row)
     return group
 
 

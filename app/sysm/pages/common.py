@@ -336,11 +336,16 @@ def hub_card(icon: str, title: str, subtitle: str, callback: Callable) -> Gtk.Fl
     button.set_vexpand(True)
     button.set_valign(Gtk.Align.FILL)
 
-    content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-    holder = Gtk.Box(halign=Gtk.Align.START)
+    content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+    holder = Gtk.Box(halign=Gtk.Align.START, valign=Gtk.Align.CENTER)
     holder.add_css_class("sysm-hub-icon")
+    holder.set_size_request(54, 54)
     image = Gtk.Image.new_from_icon_name(icon)
-    image.set_pixel_size(24)
+    image.set_pixel_size(30)
+    image.set_halign(Gtk.Align.CENTER)
+    image.set_valign(Gtk.Align.CENTER)
+    image.set_hexpand(True)
+    image.set_vexpand(True)
     holder.append(image)
     content.append(holder)
 
@@ -403,6 +408,21 @@ def hub_page(
     return page(window, title, scroller(box, maximum), subtitle, refresh=window.refresh_section)
 
 
-def subpage(window, title: str, subtitle: str, content: Gtk.Widget, refresh: Callable | None = None) -> Adw.NavigationPage:
-    """Sous-page d'un module, ouverte par le bouton retour de la barre de titre."""
-    return page(window, title, content, subtitle, refresh=refresh)
+def subpage(
+    window,
+    title: str,
+    subtitle: str,
+    content: Gtk.Widget,
+    refresh: Callable | None = None,
+    builder: Callable | None = None,
+) -> Adw.NavigationPage:
+    """Sous-page d'un module, ouverte par le bouton retour de la barre de titre.
+
+    Avec ``builder``, la fenêtre peut reconstruire la sous-page après une action
+    (``window.refresh_current()``).
+    """
+    nav_page = page(window, title, content, subtitle, refresh=refresh)
+    nav_page.sub_title = title  # type: ignore[attr-defined]
+    nav_page.sub_subtitle = subtitle  # type: ignore[attr-defined]
+    nav_page.sub_builder = builder  # type: ignore[attr-defined]
+    return nav_page

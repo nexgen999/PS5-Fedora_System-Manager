@@ -10,7 +10,7 @@
   "section.system": "Système",
   "section.about": "À propos",
   "source.dnf": "DNF",
-  "source.flatpak": "Flathub",
+  "source.flatpak": "Flatpak",
   "source.pacman": "Pacman",
   "source.appimage": "AppImage",
   "tool.dnf": "DNF (gestionnaire de paquets Fedora)",
@@ -325,5 +325,13 @@
   "hub.intro": "Choisis une catégorie : chaque carte ouvre un menu simple, avec un bouton par action.",
   "source.rpm": "RPM",
   "apps.installed_desc": "Tes applications installées, avec leur icône. Clique sur une tuile pour ouvrir sa fiche.",
-  "apps.hint_search": "Pour installer une nouvelle application, tape son nom dans la barre de recherche ci-dessus."
+  "apps.hint_search": "Pour installer une nouvelle application, tape son nom dans la barre de recherche ci-dessus.",
+  "home.auto_update": "Mises à jour automatiques",
+  "home.auto_update_sub": "Installer les nouvelles versions de System Manager au démarrage",
+  "apps.installed_empty_filter": "Aucune application installée pour cette source.",
+  "repos.hub_rpm_sub": "Voir, activer, désactiver ou supprimer tes dépôts de paquets RPM",
+  "repos.hub_rpm_add_sub": "Ajouter un dépôt RPM depuis un lien .repo ou en le remplissant à la main",
+  "repos.hub_flatpak_sub": "Voir les dépôts Flatpak (Flathub, autres) et les activer ou les désactiver",
+  "repos.hub_flatpak_add_sub": "Ajouter Flathub en un clic ou un autre dépôt Flatpak avec son adresse",
+  "updater.auto_start": "Mise à jour automatique vers la version {version}…"
 }

@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
+import subprocess
+import tempfile
 import urllib.parse
 from dataclasses import dataclass
 from pathlib import Path
@@ -20,6 +23,7 @@ class AppImageInfo:
     size: int
     executable: bool
     shortcut: bool
+    icon: str = ""
 
 
 def slug(text: str) -> str:
@@ -45,6 +49,86 @@ def shortcut_file(path: Path) -> Path:
     return paths.APPLICATIONS_DIR / f"sysm-{slug(path.name)}.desktop"
 
 
+def icon_name(path: Path) -> str:
+    """Nom de l'icône de l'AppImage dans le thème de l'utilisateur."""
+    return f"sysm-{slug(path.name)}"
+
+
+def _icon_dirs() -> tuple[Path, Path]:
+    base = Path.home() / ".local/share/icons/hicolor"
+    return base / "256x256" / "apps", base / "scalable" / "apps"
+
+
+def _shortcut_icon(path: Path) -> str:
+    """Icône lue dans le raccourci du menu (ou l'icône extraite si elle existe)."""
+    extracted = icon_name(path)
+    for folder in _icon_dirs():
+        for ext in (".png", ".svg"):
+            if (folder / f"{extracted}{ext}").is_file():
+                return extracted
+    try:
+        for line in shortcut_file(path).read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.startswith("Icon="):
+                value = line.split("=", 1)[1].strip()
+                if value and value != "application-x-executable":
+                    return value
+    except OSError:
+        pass
+    return ""
+
+
+def extract_icon(path: Path) -> str:
+    """Extrait l'icône contenue dans l'AppImage et la copie dans le thème utilisateur.
+
+    Renvoie le nom de l'icône, ou ``""`` si l'extraction n'est pas possible.
+    """
+    if not is_elf(path):
+        return ""
+    png_dir, svg_dir = _icon_dirs()
+    name = icon_name(path)
+    for folder in (png_dir, svg_dir):
+        for ext in (".png", ".svg"):
+            if (folder / f"{name}{ext}").is_file():
+                return name
+    with tempfile.TemporaryDirectory(prefix="sysm-icon-") as temporary:
+        try:
+            subprocess.run(
+                [str(path), "--appimage-extract"],
+                cwd=temporary,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=25,
+                check=False,
+            )
+        except (OSError, subprocess.SubprocessError):
+            return ""
+        root = Path(temporary) / "squashfs-root"
+        if not root.is_dir():
+            return ""
+        candidates: list[tuple[int, Path, str]] = []
+        for pattern, ext in (("*.png", ".png"), ("*.svg", ".svg")):
+            for file in root.rglob(pattern):
+                try:
+                    size = file.stat().st_size
+                except OSError:
+                    continue
+                # Les grandes images d'abord ; on ignore les vignettes minuscules.
+                if ext == ".png":
+                    candidates.append((size, file, ext))
+                else:
+                    candidates.append((size // 8 + 1, file, ext))
+        candidates.sort(key=lambda item: item[0], reverse=True)
+        for _weight, file, ext in candidates:
+            target_dir = png_dir if ext == ".png" else svg_dir
+            try:
+                target_dir.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(file, target_dir / f"{name}{ext}")
+                return name
+            except OSError:
+                continue
+    return ""
+
+
 def scan(directory: Path) -> list[AppImageInfo]:
     items: list[AppImageInfo] = []
     try:
@@ -67,12 +151,13 @@ def scan(directory: Path) -> list[AppImageInfo]:
                 size=size,
                 executable=os.access(path, os.X_OK),
                 shortcut=shortcut_file(path).is_file(),
+                icon=_shortcut_icon(path),
             )
         )
     return items
 
 
-def write_shortcut(path: Path, name: str) -> Path:
+def write_shortcut(path: Path, name: str, icon: str = "application-x-executable") -> Path:
     """Crée un raccourci dans le menu des applications."""
     target = shortcut_file(path)
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -83,7 +168,7 @@ def write_shortcut(path: Path, name: str) -> Path:
         f"Name={name}\n"
         "Comment=AppImage\n"
         f'Exec="{path}" %U\n'
-        "Icon=application-x-executable\n"
+        f"Icon={icon or 'application-x-executable'}\n"
         "Terminal=false\n"
         "Categories=Utility;\n"
         "StartupNotify=true\n",

@@ -9,13 +9,14 @@ from __future__ import annotations
 import os
 import re
 import shlex
+import threading
 
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 
-from gi.repository import Adw, Gtk, Pango  # noqa: E402
+from gi.repository import Adw, GLib, Gtk, Pango  # noqa: E402
 
 from .. import appimage, net, paths  # noqa: E402
 from ..i18n import T  # noqa: E402
@@ -34,6 +35,19 @@ def _fmt_kib(value: int) -> str:
 def build(window) -> Adw.NavigationPage:
     directory = paths.appimage_dir(window.config)
     items = appimage.scan(directory)
+
+    # Icônes manquantes : on essaie de les extraire de l'AppImage en arrière-plan.
+    missing_icons = [item for item in items if not item.icon and item.executable]
+    if missing_icons:
+        def _extract_icons(all_items=missing_icons) -> None:
+            for item in all_items:
+                try:
+                    appimage.extract_icon(item.path)
+                except Exception:  # noqa: BLE001 - extraction facultative
+                    pass
+            GLib.idle_add(window.refresh_section)
+
+        threading.Thread(target=_extract_icons, daemon=True).start()
 
     body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
     body.set_margin_top(12)
@@ -161,6 +175,7 @@ def build(window) -> Adw.NavigationPage:
                 os.chmod(dest, 0o755)
             except OSError as exc:
                 return False, str(exc)
+            appimage.extract_icon(dest)
             return True, T("appimage.installed_msg", name=dest.name)
 
         window.run_job(T("appimage.installing"), worker, on_done=lambda _ok, _message: window.refresh_current())
@@ -200,6 +215,7 @@ def build(window) -> Adw.NavigationPage:
                 os.chmod(dest, 0o755)
             except OSError as exc:
                 return False, str(exc)
+            appimage.extract_icon(dest)
             return True, T("appimage.installed_msg", name=dest.name)
 
         window.run_job(
@@ -225,7 +241,7 @@ def _tile(info: appimage.AppImageInfo) -> Gtk.FlowBoxChild:
     top.set_margin_top(14)
     top.set_margin_start(14)
     top.set_margin_end(14)
-    top.append(common.avatar(info.name, 44))
+    top.append(common.app_icon(info.icon, info.name, 44))
     text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
     name = Gtk.Label(label=info.name, xalign=0)
     name.add_css_class("heading")
@@ -270,7 +286,7 @@ def build_detail(window, info: appimage.AppImageInfo) -> Adw.NavigationPage:
 
     # ------------------------------------------------------------------- en-tête
     head = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16, margin_top=18)
-    head.append(common.avatar(info.name, 64))
+    head.append(common.app_icon(info.icon, info.name, 64))
     titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True)
     name = Gtk.Label(label=info.name, xalign=0, wrap=True)
     name.add_css_class("title-2")
@@ -373,7 +389,8 @@ def build_detail(window, info: appimage.AppImageInfo) -> Adw.NavigationPage:
                 appimage.remove_shortcut(current.path)
                 window.toast(T("appimage.shortcut_removed"))
             else:
-                target = appimage.write_shortcut(current.path, current.name)
+                icon = appimage.extract_icon(current.path) or "application-x-executable"
+                target = appimage.write_shortcut(current.path, current.name, icon)
                 window.toast(T("appimage.shortcut_created", file=target.name))
         except OSError as exc:
             window.toast(str(exc))
