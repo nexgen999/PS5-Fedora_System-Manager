@@ -1,5 +1,17 @@
 # Journal des versions
 
+## 0.4.0 - 2026-12-20
+
+### Noyau PS5, listes visuelles et barre de progression
+
+- **Icônes des cartes** : icônes blanches sur une pastille de couleur pleine (contraste net en thème clair comme en thème sombre).
+- **Système > Noyau PS5** : le sous-menu ne propose plus que le noyau Fedora adapté à la PS5 (adresse fixe `PS5-Fedora_Test_Build`). Il affiche le noyau actuel, l'adresse du paquet et un bouton « Installer » : téléchargement avec progression, puis `dnf install -y` (droits root). Aucune autre commande noyau/micrologiciel.
+- **Listes visuelles** :
+  - DNF > Paquets installés : liste des paquets RPM avec filtre, version, résumé et bouton Désinstaller (confirmation).
+  - DNF > Groupes de paquets : liste des groupes DNF, bouton Installer ou Désinstaller selon l'état.
+  - Flatpak > Applications installées : liste avec icône, version, dépôt, bouton Lancer et bouton Désinstaller (confirmation).
+- **Barre de progression globale** : en haut du contenu, un bandeau (barre + nom de la tâche) reste visible même quand le terminal est replié ; il suit la progression des téléchargements.
+
 ## 0.3.1 - 2026-12-20
 
 ### Installation propre et désinstallation

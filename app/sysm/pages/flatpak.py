@@ -9,7 +9,7 @@ gi.require_version("Adw", "1")
 
 from gi.repository import Adw, Gtk  # noqa: E402
 
-from .. import catalog, i18n  # noqa: E402
+from .. import catalog, i18n, packages  # noqa: E402
 from ..i18n import T  # noqa: E402
 from ..runner import has_tool  # noqa: E402
 from . import common  # noqa: E402
@@ -157,6 +157,44 @@ def _maintenance(window) -> Adw.PreferencesPage:
     return page
 
 
+
+
+def _installed(window) -> Adw.PreferencesPage:
+    """Liste visuelle des applications Flatpak installées : lancer ou désinstaller."""
+    page = common.preferences_page()
+    installed = packages.flatpak_installed(window.runner)
+    group = common.group(T("flatpak.g_installed"), T("list.count", count=len(installed)))
+    page.add(group)
+    if not installed:
+        group.add(common.row(T("list.empty"), "", "application-x-addon-symbolic"))
+        return page
+    for app_id, meta in sorted(installed.items(), key=lambda item: item[1]["name"].lower()):
+        subtitle = " · ".join(part for part in (meta.get("version", ""), meta.get("origin", "")) if part)
+        row = Adw.ActionRow()
+        row.set_use_markup(False)
+        row.set_title(meta.get("name") or app_id)
+        row.set_subtitle(subtitle or app_id)
+        row.add_prefix(common.app_icon(app_id, meta.get("name") or app_id, 40))
+        row.add_suffix(
+            common.suffix_button(
+                "media-playback-start-symbolic",
+                T("action.launch"),
+                lambda target=app_id: window.run_cmd("flatpak.run", fixed={"args": target}),
+            )
+        )
+        row.add_suffix(
+            common.suffix_button(
+                "user-trash-symbolic",
+                T("action.uninstall"),
+                lambda target=app_id: window.run_cmd(
+                    "flatpak.uninstall", fixed={"args": target}, confirm=True, refresh=True
+                ),
+            )
+        )
+        group.add(row)
+    return page
+
+
 CATEGORIES: tuple[tuple[str, str, str, object], ...] = (
     ("software-update-available-symbolic", "flatpak.g_updates", "flatpak.g_updates_sub", _updates),
     ("list-add-symbolic", "flatpak.g_install", "flatpak.g_install_sub", _install),
@@ -164,6 +202,7 @@ CATEGORIES: tuple[tuple[str, str, str, object], ...] = (
     ("view-list-symbolic", "flatpak.g_list", "flatpak.g_list_sub", _listing),
     ("system-search-symbolic", "flatpak.g_search", "flatpak.g_search_sub", _search),
     ("emblem-system-symbolic", "flatpak.g_maintenance", "flatpak.g_maintenance_sub", _maintenance),
+    ("view-grid-symbolic", "flatpak.g_installed", "flatpak.g_installed_sub", _installed),
 )
 
 
