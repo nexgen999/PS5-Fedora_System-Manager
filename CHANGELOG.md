@@ -1,5 +1,16 @@
 # Journal des versions
 
+## 0.2.0 - 2026-12-20
+
+### Interface simplifiée et corrections
+
+- **Correction majeure** : les commandes écrites en une seule chaîne (par exemple `flatpak list --app`, `dnf check-update`, `dnf repolist --all`, `dnf history`, `dnf group list`) étaient lancées comme un seul programme et échouaient. Elles sont maintenant découpées en arguments et fonctionnent.
+- **`dnf check-update`** : le code de sortie 100 (« des mises à jour sont disponibles ») est affiché comme une information, plus comme une erreur.
+- **Menus en sous-pages** : DNF, Flatpak, Pacman et Système affichent maintenant de grandes cartes de catégories (Mises à jour, Installer, Désinstaller, Rechercher, Historique, Nettoyage…). Chaque carte ouvre un sous-menu simple, avec un bouton par action.
+- **Applications installées** : la page Applications montre aussi les applications RPM du système, les applications Flatpak et les AppImages présentes dans le menu, avec leur vraie icône.
+- **Icônes** : recherche des icônes dans les thèmes du système (hicolor, pixmaps) et dans les exports Flatpak ; pastille avec l'initiale quand aucune icône n'existe.
+- **Fiches** : l'icône de l'application remplace la pastille d'initiale quand elle est disponible.
+
 ## 0.1.0 - 2026-12-20
 
 ### Première version

@@ -1,4 +1,9 @@
-"""Page DNF : mises à jour, installation, désinstallation, recherche, historique."""
+"""Page DNF : menu de catégories, chaque carte ouvre un sous-menu simple.
+
+Le menu DNF affiche quatre grandes cartes (Mises à jour, Installer, Désinstaller,
+Rechercher, Historique, Nettoyage). Chaque carte ouvre une sous-page avec les
+boutons utiles, décrits en langage simple.
+"""
 
 from __future__ import annotations
 
@@ -14,21 +19,18 @@ from ..runner import has_tool  # noqa: E402
 from . import common  # noqa: E402
 
 
-def missing_group(tool: str, what: str) -> Adw.PreferencesGroup:
-    group = common.group(T("error.tool_missing_title"), T("error.tool_missing_body", tool=tool, what=what))
-    group.add(common.row(T("error.tool_missing_row", tool=tool), T("error.tool_missing_row_sub"), "dialog-warning-symbolic"))
-    return group
+def missing_notice(tool: str, what: str) -> Gtk.Widget:
+    return common.notice(
+        "dialog-warning-symbolic",
+        T("error.tool_missing_title") + " — " + T("error.tool_missing_body", tool=tool, what=what),
+    )
 
 
-def build(window) -> Adw.NavigationPage:
+def _updates(window) -> Adw.PreferencesPage:
     page = common.preferences_page()
-    if not has_tool("dnf"):
-        page.add(missing_group("dnf", "DNF"))
-
-    # ------------------------------------------------------------ mises à jour
-    updates = common.group(T("dnf.g_updates"), T("dnf.g_updates_sub"))
-    updates.add(window.cmd_row("dnf.check-update", icon="software-update-available-symbolic"))
-    updates.add(
+    group = common.group(T("dnf.g_updates"), T("dnf.g_updates_sub"))
+    group.add(window.cmd_row("dnf.check-update", icon="software-update-available-symbolic"))
+    group.add(
         window.cmd_row(
             "dnf.upgrade",
             icon="folder-download-symbolic",
@@ -37,18 +39,21 @@ def build(window) -> Adw.NavigationPage:
             button=T("action.update_all"),
         )
     )
-    updates.add(window.cmd_row("dnf.upgrade-refresh", icon="view-refresh-symbolic", confirm=True))
-    updates.add(window.cmd_row("dnf.upgrade-security", icon="security-high-symbolic", confirm=True))
-    updates.add(
+    group.add(window.cmd_row("dnf.upgrade-refresh", icon="view-refresh-symbolic", confirm=True))
+    group.add(window.cmd_row("dnf.upgrade-security", icon="security-high-symbolic", confirm=True))
+    group.add(
         window.arg_row("dnf.upgrade-pkg", placeholder=T("ph.package"), icon="software-update-available-symbolic")
     )
-    updates.add(window.cmd_row("dnf.distro-sync", icon="view-synchronize-symbolic", confirm=True))
-    updates.add(window.arg_row("dnf.downgrade", placeholder=T("ph.package"), icon="go-down-symbolic", confirm=True))
-    page.add(updates)
+    group.add(window.cmd_row("dnf.distro-sync", icon="view-synchronize-symbolic", confirm=True))
+    group.add(window.arg_row("dnf.downgrade", placeholder=T("ph.package"), icon="go-down-symbolic", confirm=True))
+    page.add(group)
+    return page
 
-    # ---------------------------------------------------------------- installer
-    install = common.group(T("dnf.g_install"), T("dnf.g_install_sub"))
-    install.add(
+
+def _install(window) -> Adw.PreferencesPage:
+    page = common.preferences_page()
+    group = common.group(T("dnf.g_install"), T("dnf.g_install_sub"))
+    group.add(
         window.arg_row(
             "dnf.install",
             placeholder=T("ph.packages"),
@@ -57,8 +62,8 @@ def build(window) -> Adw.NavigationPage:
             button=T("action.install"),
         )
     )
-    install.add(window.arg_row("dnf.reinstall", placeholder=T("ph.package"), icon="view-refresh-symbolic"))
-    install.add(
+    group.add(window.arg_row("dnf.reinstall", placeholder=T("ph.package"), icon="view-refresh-symbolic"))
+    group.add(
         window.file_row(
             "dnf.install-local",
             param="path",
@@ -67,13 +72,16 @@ def build(window) -> Adw.NavigationPage:
             button=T("action.choose_file"),
         )
     )
-    install.add(window.cmd_row("dnf.group-list", icon="view-list-symbolic"))
-    install.add(window.arg_row("dnf.group-install", placeholder=T("ph.group"), icon="list-add-symbolic"))
-    page.add(install)
+    group.add(window.cmd_row("dnf.group-list", icon="view-list-symbolic"))
+    group.add(window.arg_row("dnf.group-install", placeholder=T("ph.group"), icon="list-add-symbolic"))
+    page.add(group)
+    return page
 
-    # ------------------------------------------------------------- désinstaller
-    remove = common.group(T("dnf.g_remove"), T("dnf.g_remove_sub"))
-    remove.add(
+
+def _remove(window) -> Adw.PreferencesPage:
+    page = common.preferences_page()
+    group = common.group(T("dnf.g_remove"), T("dnf.g_remove_sub"))
+    group.add(
         window.arg_row(
             "dnf.remove",
             placeholder=T("ph.packages"),
@@ -83,7 +91,7 @@ def build(window) -> Adw.NavigationPage:
             button=T("action.uninstall"),
         )
     )
-    remove.add(
+    group.add(
         window.arg_row(
             "dnf.group-remove",
             placeholder=T("ph.group"),
@@ -92,12 +100,15 @@ def build(window) -> Adw.NavigationPage:
             button=T("action.uninstall"),
         )
     )
-    remove.add(window.cmd_row("dnf.autoremove", icon="edit-clear-all-symbolic", destructive=True, confirm=True))
-    page.add(remove)
+    group.add(window.cmd_row("dnf.autoremove", icon="edit-clear-all-symbolic", destructive=True, confirm=True))
+    page.add(group)
+    return page
 
-    # ---------------------------------------------------------------- rechercher
-    search = common.group(T("dnf.g_search"), T("dnf.g_search_sub"))
-    search.add(
+
+def _search(window) -> Adw.PreferencesPage:
+    page = common.preferences_page()
+    group = common.group(T("dnf.g_search"), T("dnf.g_search_sub"))
+    group.add(
         window.arg_row(
             "dnf.search",
             placeholder=T("ph.search_term"),
@@ -107,7 +118,7 @@ def build(window) -> Adw.NavigationPage:
             width_chars=24,
         )
     )
-    search.add(
+    group.add(
         common.row(
             T("apps.tile_search_title"),
             T("apps.tile_search_sub"),
@@ -116,20 +127,23 @@ def build(window) -> Adw.NavigationPage:
             callback=lambda: window.select_section("apps"),
         )
     )
-    search.add(window.arg_row("dnf.info", placeholder=T("ph.package"), icon="dialog-information-symbolic"))
-    search.add(window.cmd_row("dnf.list-installed", icon="view-list-symbolic"))
-    search.add(window.cmd_row("dnf.list-available", icon="view-list-symbolic"))
-    search.add(window.arg_row("dnf.provides", placeholder=T("ph.file_or_command"), icon="system-search-symbolic"))
-    search.add(window.arg_row("dnf.repoquery-files", placeholder=T("ph.package"), icon="text-x-generic-symbolic"))
-    page.add(search)
+    group.add(window.arg_row("dnf.info", placeholder=T("ph.package"), icon="dialog-information-symbolic"))
+    group.add(window.cmd_row("dnf.list-installed", icon="view-list-symbolic"))
+    group.add(window.cmd_row("dnf.list-available", icon="view-list-symbolic"))
+    group.add(window.arg_row("dnf.provides", placeholder=T("ph.file_or_command"), icon="system-search-symbolic"))
+    group.add(window.arg_row("dnf.repoquery-files", placeholder=T("ph.package"), icon="text-x-generic-symbolic"))
+    page.add(group)
+    return page
 
-    # ---------------------------------------------------------------- historique
-    history = common.group(T("dnf.g_history"), T("dnf.g_history_sub"))
-    history.add(window.cmd_row("dnf.history", icon="document-open-recent-symbolic"))
-    history.add(
+
+def _history(window) -> Adw.PreferencesPage:
+    page = common.preferences_page()
+    group = common.group(T("dnf.g_history"), T("dnf.g_history_sub"))
+    group.add(window.cmd_row("dnf.history", icon="document-open-recent-symbolic"))
+    group.add(
         window.arg_row("dnf.history-info", placeholder=T("ph.transaction_id"), width_chars=6, icon="dialog-information-symbolic")
     )
-    history.add(
+    group.add(
         window.arg_row(
             "dnf.history-undo",
             placeholder=T("ph.transaction_id"),
@@ -138,7 +152,7 @@ def build(window) -> Adw.NavigationPage:
             confirm=True,
         )
     )
-    history.add(
+    group.add(
         window.arg_row(
             "dnf.history-rollback",
             placeholder=T("ph.transaction_id"),
@@ -147,12 +161,35 @@ def build(window) -> Adw.NavigationPage:
             confirm=True,
         )
     )
-    page.add(history)
+    page.add(group)
+    return page
 
-    # ----------------------------------------------------------------- nettoyage
-    clean = common.group(T("dnf.g_clean"), T("dnf.g_clean_sub"))
-    clean.add(window.cmd_row("dnf.clean-all", icon="edit-clear-all-symbolic", confirm=True))
-    clean.add(window.cmd_row("dnf.makecache", icon="view-refresh-symbolic"))
-    page.add(clean)
 
-    return common.page(window, T("section.dnf"), page, T("dnf.subtitle"))
+def _clean(window) -> Adw.PreferencesPage:
+    page = common.preferences_page()
+    group = common.group(T("dnf.g_clean"), T("dnf.g_clean_sub"))
+    group.add(window.cmd_row("dnf.clean-all", icon="edit-clear-all-symbolic", confirm=True))
+    group.add(window.cmd_row("dnf.makecache", icon="view-refresh-symbolic"))
+    page.add(group)
+    return page
+
+
+CATEGORIES: tuple[tuple[str, str, str, object], ...] = (
+    ("software-update-available-symbolic", "dnf.g_updates", "dnf.g_updates_sub", _updates),
+    ("list-add-symbolic", "dnf.g_install", "dnf.g_install_sub", _install),
+    ("user-trash-symbolic", "dnf.g_remove", "dnf.g_remove_sub", _remove),
+    ("system-search-symbolic", "dnf.g_search", "dnf.g_search_sub", _search),
+    ("document-open-recent-symbolic", "dnf.g_history", "dnf.g_history_sub", _history),
+    ("edit-clear-all-symbolic", "dnf.g_clean", "dnf.g_clean_sub", _clean),
+)
+
+
+def build(window) -> Adw.NavigationPage:
+    cards = []
+    for icon, title_key, sub_key, builder in CATEGORIES:
+        def open_page(builder=builder, title_key=title_key, sub_key=sub_key) -> None:
+            window.nav.push(common.subpage(window, T(title_key), T("section.dnf"), builder(window)))
+
+        cards.append((icon, T(title_key), T(sub_key), open_page))
+    notices = [] if has_tool("dnf") else [missing_notice("dnf", "DNF")]
+    return common.hub_page(window, T("section.dnf"), T("dnf.subtitle"), T("hub.intro"), cards, notices)

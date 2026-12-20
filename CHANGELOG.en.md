@@ -1,5 +1,16 @@
 # Release notes
 
+## 0.2.0 - 2026-12-20
+
+### Simpler interface and fixes
+
+- **Important fix**: commands written as a single string (for example `flatpak list --app`, `dnf check-update`, `dnf repolist --all`, `dnf history`, `dnf group list`) were started as one program and failed. They are now split into arguments and work.
+- **`dnf check-update`**: exit code 100 ("updates are available") is shown as information, not as an error.
+- **Sub-menu pages**: DNF, Flatpak, Pacman and System now show large category cards (Updates, Install, Uninstall, Search, History, Cleanup…). Each card opens a simple sub-menu with one button per action.
+- **Installed applications**: the Applications page also lists the system RPM applications, Flatpak applications and AppImages from the menu, with their real icon.
+- **Icons**: icons are looked up in the system themes (hicolor, pixmaps) and in the Flatpak exports; a letter badge is used when no icon exists.
+- **Application pages**: the real icon replaces the letter badge when available.
+
 ## 0.1.0 - 2026-12-20
 
 ### First release

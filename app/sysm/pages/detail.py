@@ -83,7 +83,7 @@ def build(window, pkg: Pkg) -> Adw.NavigationPage:
 
     # ------------------------------------------------------------------- en-tête
     head = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16, margin_top=18)
-    head.append(common.avatar(pkg.name, 64))
+    head.append(common.app_icon(pkg.icon or pkg.ident, pkg.name, 64))
     titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True)
     name = Gtk.Label(label=pkg.name, xalign=0, wrap=True, selectable=True)
     name.add_css_class("title-2")

@@ -1,5 +1,5 @@
-"""Page Système : informations visuelles, services, journal, pare-feu, heure,
-nettoyage, noyau/micrologiciel et paquets RPM."""
+"""Page Système : menu de catégories (infos, services, journal, pare-feu,
+heure, nettoyage, noyau et micrologiciel, paquets RPM)."""
 
 from __future__ import annotations
 
@@ -71,119 +71,147 @@ def _memory_row() -> Adw.ActionRow:
     return row
 
 
-def build(window) -> Adw.NavigationPage:
+def _info(window) -> Adw.PreferencesPage:
     page = common.preferences_page()
+    group = common.group(T("system.g_info"), T("system.g_info_sub"))
+    group.add(common.row(T("home.os"), _os_name(), "computer-symbolic"))
+    group.add(common.row(T("home.kernel"), platform.release(), "application-x-firmware-symbolic"))
+    group.add(common.row(T("system.hostname"), socket.gethostname(), "network-server-symbolic"))
+    group.add(_disk_row())
+    group.add(_memory_row())
+    group.add(window.cmd_row("sys.hostnamectl", icon="dialog-information-symbolic"))
+    group.add(window.cmd_row("sys.uname", icon="dialog-information-symbolic"))
+    group.add(window.cmd_row("sys.disk", icon="drive-harddisk-symbolic"))
+    group.add(window.cmd_row("sys.memory", icon="drive-harddisk-symbolic"))
+    group.add(window.cmd_row("sys.uptime", icon="document-open-recent-symbolic"))
+    page.add(group)
+    return page
 
-    # ============================================================ informations
-    info = common.group(T("system.g_info"), T("system.g_info_sub"))
-    info.add(common.row(T("home.os"), _os_name(), "computer-symbolic"))
-    info.add(common.row(T("home.kernel"), platform.release(), "application-x-firmware-symbolic"))
-    info.add(common.row(T("system.hostname"), socket.gethostname(), "network-server-symbolic"))
-    info.add(_disk_row())
-    info.add(_memory_row())
-    info.add(window.cmd_row("sys.hostnamectl", icon="dialog-information-symbolic"))
-    info.add(window.cmd_row("sys.uname", icon="dialog-information-symbolic"))
-    info.add(window.cmd_row("sys.disk", icon="drive-harddisk-symbolic"))
-    info.add(window.cmd_row("sys.memory", icon="drive-harddisk-symbolic"))
-    info.add(window.cmd_row("sys.uptime", icon="document-open-recent-symbolic"))
-    page.add(info)
 
-    # ================================================================ services
-    services = common.group(T("system.g_services"), T("system.g_services_sub"))
+def _services(window) -> Adw.PreferencesPage:
+    page = common.preferences_page()
+    group = common.group(T("system.g_services"), T("system.g_services_sub"))
     service_entry = Gtk.Entry(
         placeholder_text=T("ph.service"), valign=Gtk.Align.CENTER, width_chars=18, max_width_chars=24
     )
     name_row = common.row(T("system.service_name"), T("system.service_name_sub"), "emblem-system-symbolic")
     name_row.add_suffix(service_entry)
-    services.add(name_row)
-    services.add(
-        window.cmd_row("sys.service-status", icon="dialog-information-symbolic", shared_entry=service_entry, param="service", entry_tip="<service>")
-    )
-    services.add(
-        window.cmd_row("sys.service-start", icon="media-playback-start-symbolic", shared_entry=service_entry, param="service", entry_tip="<service>")
-    )
-    services.add(
-        window.cmd_row("sys.service-restart", icon="view-refresh-symbolic", shared_entry=service_entry, param="service", entry_tip="<service>")
-    )
-    services.add(
-        window.cmd_row(
-            "sys.service-stop", icon="media-playback-stop-symbolic", shared_entry=service_entry, param="service",
-            entry_tip="<service>", destructive=True, confirm=True,
+    group.add(name_row)
+    for cmd_id, icon, destructive in (
+        ("sys.service-status", "dialog-information-symbolic", False),
+        ("sys.service-start", "media-playback-start-symbolic", False),
+        ("sys.service-restart", "view-refresh-symbolic", False),
+        ("sys.service-stop", "media-playback-stop-symbolic", True),
+        ("sys.service-enable", "emblem-ok-symbolic", False),
+        ("sys.service-disable", "process-stop-symbolic", True),
+    ):
+        group.add(
+            window.cmd_row(
+                cmd_id, icon=icon, shared_entry=service_entry, param="service",
+                entry_tip="<service>", destructive=destructive, confirm=destructive,
+            )
         )
-    )
-    services.add(
-        window.cmd_row("sys.service-enable", icon="emblem-ok-symbolic", shared_entry=service_entry, param="service", entry_tip="<service>")
-    )
-    services.add(
-        window.cmd_row(
-            "sys.service-disable", icon="process-stop-symbolic", shared_entry=service_entry, param="service",
-            entry_tip="<service>", destructive=True, confirm=True,
-        )
-    )
-    services.add(window.cmd_row("sys.services-running", icon="view-list-symbolic"))
-    services.add(window.cmd_row("sys.failed-units", icon="dialog-warning-symbolic"))
-    page.add(services)
+    group.add(window.cmd_row("sys.services-running", icon="view-list-symbolic"))
+    group.add(window.cmd_row("sys.failed-units", icon="dialog-warning-symbolic"))
+    page.add(group)
+    return page
 
-    # =========================================================== journal / erreurs
-    journal_group = common.group(T("system.g_journal"), T("system.g_journal_sub"))
-    journal_group.add(window.cmd_row("sys.failed-units", icon="dialog-warning-symbolic"))
-    journal_group.add(window.cmd_row("sys.errors-boot", icon="dialog-warning-symbolic"))
-    journal_group.add(window.cmd_row("sys.boot-log", icon="document-open-recent-symbolic"))
-    page.add(journal_group)
 
-    # ================================================================== pare-feu
-    firewall = common.group(T("system.g_firewall"), T("system.g_firewall_sub"))
-    firewall.add(window.cmd_row("sys.fw-state", icon="security-high-symbolic"))
-    firewall.add(window.cmd_row("sys.fw-list", icon="view-list-symbolic"))
-    firewall.add(window.cmd_row("sys.fw-reload", icon="view-refresh-symbolic", confirm=True))
-    firewall.add(
+def _journal(window) -> Adw.PreferencesPage:
+    page = common.preferences_page()
+    group = common.group(T("system.g_journal"), T("system.g_journal_sub"))
+    group.add(window.cmd_row("sys.failed-units", icon="dialog-warning-symbolic"))
+    group.add(window.cmd_row("sys.errors-boot", icon="dialog-warning-symbolic"))
+    group.add(window.cmd_row("sys.boot-log", icon="document-open-recent-symbolic"))
+    page.add(group)
+    return page
+
+
+def _firewall(window) -> Adw.PreferencesPage:
+    page = common.preferences_page()
+    group = common.group(T("system.g_firewall"), T("system.g_firewall_sub"))
+    group.add(window.cmd_row("sys.fw-state", icon="security-high-symbolic"))
+    group.add(window.cmd_row("sys.fw-list", icon="view-list-symbolic"))
+    group.add(window.cmd_row("sys.fw-reload", icon="view-refresh-symbolic", confirm=True))
+    group.add(
         window.arg_row(
             "sys.fw-open-port", placeholder="8080/tcp", icon="list-add-symbolic", param="args",
             confirm=True, width_chars=14,
         )
     )
-    page.add(firewall)
+    page.add(group)
+    return page
 
-    # ============================================================== date et heure
-    clock = common.group(T("system.g_clock"), T("system.g_clock_sub"))
-    clock.add(window.cmd_row("sys.timedatectl", icon="document-open-recent-symbolic"))
-    clock.add(window.cmd_row("sys.ntp-on", icon="view-synchronize-symbolic", confirm=True))
-    clock.add(window.arg_row("sys.timezone", placeholder="Europe/Paris", icon="network-server-symbolic", confirm=True))
-    page.add(clock)
 
-    # ================================================================= nettoyage
-    clean = common.group(T("system.g_clean"), T("system.g_clean_sub"))
-    clean.add(
-        window.cmd_row("sys.cache-thumbnails", icon="edit-clear-all-symbolic", confirm=True)
-    )
-    clean.add(
+def _clock(window) -> Adw.PreferencesPage:
+    page = common.preferences_page()
+    group = common.group(T("system.g_clock"), T("system.g_clock_sub"))
+    group.add(window.cmd_row("sys.timedatectl", icon="document-open-recent-symbolic"))
+    group.add(window.cmd_row("sys.ntp-on", icon="view-synchronize-symbolic", confirm=True))
+    group.add(window.arg_row("sys.timezone", placeholder="Europe/Paris", icon="network-server-symbolic", confirm=True))
+    page.add(group)
+    return page
+
+
+def _clean(window) -> Adw.PreferencesPage:
+    page = common.preferences_page()
+    group = common.group(T("system.g_clean"), T("system.g_clean_sub"))
+    group.add(window.cmd_row("sys.cache-thumbnails", icon="edit-clear-all-symbolic", confirm=True))
+    group.add(
         window.arg_row(
             "sys.journal-vacuum", placeholder="100M", default="100M", icon="edit-clear-all-symbolic",
             confirm=True, width_chars=8,
         )
     )
-    clean.add(window.cmd_row("dnf.clean-all", icon="edit-clear-all-symbolic", confirm=True))
-    clean.add(window.cmd_row("flatpak.uninstall-unused", icon="edit-clear-all-symbolic", confirm=True))
-    page.add(clean)
+    group.add(window.cmd_row("dnf.clean-all", icon="edit-clear-all-symbolic", confirm=True))
+    group.add(window.cmd_row("flatpak.uninstall-unused", icon="edit-clear-all-symbolic", confirm=True))
+    page.add(group)
+    return page
 
-    # ========================================================= noyau / micrologiciel
-    kernel = common.group(T("system.g_kernel"), T("system.g_kernel_sub"))
-    kernel.add(common.row(T("home.kernel"), platform.release(), "application-x-firmware-symbolic"))
-    kernel.add(window.cmd_row("sys.firmware-refresh", icon="view-refresh-symbolic"))
-    kernel.add(window.cmd_row("sys.firmware-updates", icon="software-update-available-symbolic"))
-    kernel.add(window.cmd_row("sys.firmware-update", icon="folder-download-symbolic", confirm=True))
-    kernel.add(window.cmd_row("sys.initramfs", icon="emblem-system-symbolic", destructive=True, confirm=True))
-    page.add(kernel)
 
-    # ====================================================================== RPM
-    rpm = common.group(T("system.g_rpm"), T("system.g_rpm_sub"))
-    rpm.add(window.cmd_row("rpm.list-all", icon="view-list-symbolic"))
-    rpm.add(window.arg_row("rpm.query", placeholder=T("ph.package"), icon="system-search-symbolic"))
-    rpm.add(window.arg_row("rpm.info", placeholder=T("ph.package"), icon="dialog-information-symbolic"))
-    rpm.add(window.arg_row("rpm.files", placeholder=T("ph.package"), icon="text-x-generic-symbolic"))
-    rpm.add(window.arg_row("rpm.owner", placeholder=T("ph.file_path"), icon="system-search-symbolic"))
-    rpm.add(window.arg_row("rpm.verify-pkg", placeholder=T("ph.package"), icon="security-high-symbolic"))
-    rpm.add(window.cmd_row("rpm.verify-all", icon="security-high-symbolic", confirm=True))
-    page.add(rpm)
+def _kernel(window) -> Adw.PreferencesPage:
+    page = common.preferences_page()
+    group = common.group(T("system.g_kernel"), T("system.g_kernel_sub"))
+    group.add(common.row(T("home.kernel"), platform.release(), "application-x-firmware-symbolic"))
+    group.add(window.cmd_row("sys.firmware-refresh", icon="view-refresh-symbolic"))
+    group.add(window.cmd_row("sys.firmware-updates", icon="software-update-available-symbolic"))
+    group.add(window.cmd_row("sys.firmware-update", icon="folder-download-symbolic", confirm=True))
+    group.add(window.cmd_row("sys.initramfs", icon="emblem-system-symbolic", destructive=True, confirm=True))
+    page.add(group)
+    return page
 
-    return common.page(window, T("section.system"), page, T("system.subtitle"))
+
+def _rpm(window) -> Adw.PreferencesPage:
+    page = common.preferences_page()
+    group = common.group(T("system.g_rpm"), T("system.g_rpm_sub"))
+    group.add(window.cmd_row("rpm.list-all", icon="view-list-symbolic"))
+    group.add(window.arg_row("rpm.query", placeholder=T("ph.package"), icon="system-search-symbolic"))
+    group.add(window.arg_row("rpm.info", placeholder=T("ph.package"), icon="dialog-information-symbolic"))
+    group.add(window.arg_row("rpm.files", placeholder=T("ph.package"), icon="text-x-generic-symbolic"))
+    group.add(window.arg_row("rpm.owner", placeholder=T("ph.file_path"), icon="system-search-symbolic"))
+    group.add(window.arg_row("rpm.verify-pkg", placeholder=T("ph.package"), icon="security-high-symbolic"))
+    group.add(window.cmd_row("rpm.verify-all", icon="security-high-symbolic", confirm=True))
+    page.add(group)
+    return page
+
+
+CATEGORIES: tuple[tuple[str, str, str, object], ...] = (
+    ("dialog-information-symbolic", "system.g_info", "system.g_info_sub", _info),
+    ("emblem-system-symbolic", "system.g_services", "system.g_services_sub", _services),
+    ("dialog-warning-symbolic", "system.g_journal", "system.g_journal_sub", _journal),
+    ("security-high-symbolic", "system.g_firewall", "system.g_firewall_sub", _firewall),
+    ("document-open-recent-symbolic", "system.g_clock", "system.g_clock_sub", _clock),
+    ("edit-clear-all-symbolic", "system.g_clean", "system.g_clean_sub", _clean),
+    ("application-x-firmware-symbolic", "system.g_kernel", "system.g_kernel_sub", _kernel),
+    ("system-software-install-symbolic", "system.g_rpm", "system.g_rpm_sub", _rpm),
+)
+
+
+def build(window) -> Adw.NavigationPage:
+    cards = []
+    for icon, title_key, sub_key, builder in CATEGORIES:
+        def open_page(builder=builder, title_key=title_key, sub_key=sub_key) -> None:
+            window.nav.push(common.subpage(window, T(title_key), T("section.system"), builder(window)))
+
+        cards.append((icon, T(title_key), T(sub_key), open_page))
+    return common.hub_page(window, T("section.system"), T("system.subtitle"), T("hub.intro"), cards)

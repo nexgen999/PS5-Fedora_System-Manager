@@ -1,6 +1,5 @@
 {
   "_comment": "English strings for PS5 Fedora - System Manager",
-
   "section.home": "Home",
   "section.apps": "Applications",
   "section.dnf": "DNF",
@@ -10,22 +9,18 @@
   "section.appimage": "AppImage",
   "section.system": "System",
   "section.about": "About",
-
   "source.dnf": "DNF",
   "source.flatpak": "Flathub",
   "source.pacman": "Pacman",
   "source.appimage": "AppImage",
-
   "tool.dnf": "DNF (Fedora package manager)",
   "tool.flatpak": "Flatpak (sandboxed applications)",
   "tool.pacman": "Pacman (Arch package manager)",
   "tool.present": "Tool available on this system",
   "tool.absent": "Tool not installed",
-
   "state.installed": "Installed",
   "state.not_installed": "Not installed",
   "state.absent": "Absent",
-
   "action.run": "Run",
   "action.add": "Add",
   "action.cancel": "Cancel",
@@ -40,10 +35,8 @@
   "action.uninstall": "Uninstall",
   "action.update": "Update",
   "action.update_all": "Update all",
-
   "file.filter": "Accepted files",
   "file.placeholder": "file",
-
   "ph.package": "package name",
   "ph.packages": "package1 package2",
   "ph.group": "group name",
@@ -54,7 +47,6 @@
   "ph.remote": "flathub",
   "ph.service": "sshd.service",
   "ph.transaction_id": "number",
-
   "error.busy": "A command is already running. Wait for it to finish or stop it.",
   "error.file_dialog": "Cannot open the file chooser.",
   "error.input_required": "Type a value in the field first.",
@@ -64,13 +56,10 @@
   "error.tool_missing_body": "{tool} is not installed on this system: {what} cannot be used yet.",
   "error.tool_missing_row": "\"{tool}\" was not found",
   "error.tool_missing_row_sub": "Buttons on this page stay disabled until the tool is installed.",
-
   "confirm.command_body": "The following command will run:\n\n{command}",
-
   "toast.done": "Completed successfully.",
   "toast.cancelled": "Command stopped.",
   "toast.failed": "The command failed (exit code {code}).",
-
   "terminal.title": "Terminal",
   "terminal.toggle": "Show or hide the terminal",
   "terminal.stop": "Stop the command",
@@ -79,7 +68,6 @@
   "terminal.close": "Close the terminal",
   "terminal.copied": "Output copied to the clipboard.",
   "terminal.hint": "Commands you run and their output appear here.",
-
   "home.hero_sub": "Complete Fedora management — version {version}",
   "home.tab.info": "Information",
   "home.tab.updates": "Updates",
@@ -115,7 +103,6 @@
   "home.animations": "Animations",
   "home.animations_sub": "Interface transition effects",
   "home.settings": "General settings",
-
   "manager.version": "Installed version",
   "manager.available": "Available update",
   "manager.update_found": "Version {version} available",
@@ -132,7 +119,6 @@
   "manager.auto_check_sub": "Looks for a new version when the app opens",
   "manager.uninstall_app": "Uninstall System Manager",
   "manager.uninstall_app_sub": "Removes the app from /opt and deletes the menu launcher",
-
   "theme.system": "Follow the desktop",
   "theme.light": "Light",
   "theme.dark": "Dark",
@@ -146,13 +132,11 @@
   "accent.pink": "Pink",
   "accent.purple": "Purple",
   "accent.slate": "Slate",
-
   "updater.checking": "Checking for application updates",
   "updater.updating": "Updating System Manager",
   "updater.uninstalling": "Uninstalling System Manager",
   "updater.available_msg": "An update is available: version {version}.",
   "updater.uptodate_msg": "System Manager is up to date.",
-
   "changelog.title": "Release notes",
   "changelog.subtitle": "Changelog",
   "changelog.empty": "No release notes",
@@ -160,7 +144,6 @@
   "changelog.release": "Version {version}",
   "changelog.current": "Current version",
   "changelog.released": "Released on {date}",
-
   "apps.subtitle": "Unified tile search",
   "apps.search_placeholder": "Type an application name and press Enter (e.g. firefox, vlc, gimp)",
   "apps.searching": "Searching for \"{term}\" in DNF, Flatpak and Pacman…",
@@ -177,7 +160,6 @@
   "apps.tile_hint": "Open details",
   "apps.tile_search_title": "Visual tile search",
   "apps.tile_search_sub": "Opens the Applications page: type a name and click a tile",
-
   "detail.actions": "Actions",
   "detail.actions_sub": "Each button runs the matching command in the terminal",
   "detail.details": "Details",
@@ -187,7 +169,6 @@
   "detail.version": "Version",
   "detail.state": "Status",
   "detail.terminal_hint": "Command output appears in the terminal on the right. The Refresh button in the title bar updates this page.",
-
   "dnf.subtitle": "Fedora package manager",
   "dnf.g_updates": "Updates",
   "dnf.g_updates_sub": "Check, install and sync system updates",
@@ -201,7 +182,6 @@
   "dnf.g_history_sub": "Look at past transactions and undo them if needed",
   "dnf.g_clean": "Cleanup",
   "dnf.g_clean_sub": "Empty the cache and rebuild metadata",
-
   "flatpak.subtitle": "Sandboxed applications (Flathub)",
   "flatpak.g_updates": "Updates",
   "flatpak.g_updates_sub": "Update every Flatpak application or a single one",
@@ -215,7 +195,6 @@
   "flatpak.g_search_sub": "Search for an application on Flathub and other repositories",
   "flatpak.g_maintenance": "Maintenance",
   "flatpak.g_maintenance_sub": "Repair the installation, refresh the store and view history",
-
   "pacman.subtitle": "Arch Linux package manager",
   "pacman.g_updates": "Updates",
   "pacman.g_updates_sub": "Sync databases and upgrade the system",
@@ -229,7 +208,6 @@
   "pacman.g_clean_sub": "Clean the package cache and check the local database",
   "pacman.fedora_note_title": "About Pacman on Fedora",
   "pacman.fedora_note": "Fedora uses DNF, not Pacman. This page is ready for an Arch machine (or any machine where Pacman is installed): buttons stay disabled while the \"pacman\" tool is missing.",
-
   "repos.subtitle": "RPM repositories and Flatpak remotes",
   "repos.dnf_title": "RPM repositories (DNF)",
   "repos.dnf_sub": "Enable, disable, add or delete the repositories in /etc/yum.repos.d",
@@ -268,7 +246,6 @@
   "repos.fp_manual_action_sub": "Flatpak asks for authorization (polkit) when needed",
   "repos.fp_none_title": "No Flatpak repository",
   "repos.fp_none_sub": "Add Flathub in one click to install Flatpak applications.",
-
   "appimage.subtitle": "Portable AppImage applications",
   "appimage.add_title": "Add an AppImage",
   "appimage.add_sub": "From a file already on the computer, or from a download link",
@@ -307,7 +284,6 @@
   "appimage.open_folder": "Open the AppImages folder",
   "appimage.file_name": "File name",
   "appimage.size": "Size",
-
   "system.subtitle": "Complete system maintenance",
   "system.g_info": "System information",
   "system.g_info_sub": "Overview: system, kernel, disk and memory",
@@ -332,7 +308,6 @@
   "system.g_kernel_sub": "Firmware updates (fwupd) and initramfs rebuild",
   "system.g_rpm": "RPM packages",
   "system.g_rpm_sub": "Query the local RPM database: installed packages, files, owner, integrity",
-
   "about.subtitle": "Version and information",
   "about.version": "Version {version}",
   "about.links": "Links",
@@ -346,5 +321,9 @@
   "about.tools_sub": "DNF, Flatpak, Pacman, RPM, systemd, firewalld, fwupd, AppImage",
   "about.credits": "Credits",
   "about.credits_sub": "PS5 Fedora project",
-  "about.author": "Author"
+  "about.author": "Author",
+  "hub.intro": "Pick a category: each card opens a simple menu, with one button per action.",
+  "source.rpm": "RPM",
+  "apps.installed_desc": "Your installed applications, with their icon. Click a tile to open its page.",
+  "apps.hint_search": "To install a new application, type its name in the search bar above."
 }

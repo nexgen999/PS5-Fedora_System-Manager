@@ -198,6 +198,11 @@ class Runner:
             if not quiet:
                 self.journal.emit(message, "err")
             return Result(False, code, output, error=message)
+        if code == 100 and len(args) >= 2 and args[0] == "dnf" and args[1] == "check-update":
+            # dnf check-update sort avec le code 100 quand des mises à jour existent.
+            if not quiet:
+                self.journal.emit(_L("Des mises à jour sont disponibles.", "Updates are available."), "info")
+            return Result(True, code, output)
         if code == 0:
             if not quiet:
                 self.journal.emit(_L("Terminé avec succès.", "Completed successfully."), "ok")

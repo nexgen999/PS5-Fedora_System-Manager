@@ -1,4 +1,4 @@
-"""Page Flatpak : mises à jour, installation, désinstallation, infos, entretien."""
+"""Page Flatpak : menu de catégories, chaque carte ouvre un sous-menu simple."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from .. import catalog, i18n  # noqa: E402
 from ..i18n import T  # noqa: E402
 from ..runner import has_tool  # noqa: E402
 from . import common  # noqa: E402
-from .dnf import missing_group  # noqa: E402
+from .dnf import missing_notice  # noqa: E402
 
 
 def _install_row(window) -> Adw.ActionRow:
@@ -52,27 +52,29 @@ def _install_row(window) -> Adw.ActionRow:
     return row
 
 
-def build(window) -> Adw.NavigationPage:
+def _updates(window) -> Adw.PreferencesPage:
     page = common.preferences_page()
-    if not has_tool("flatpak"):
-        page.add(missing_group("flatpak", "Flatpak"))
+    group = common.group(T("flatpak.g_updates"), T("flatpak.g_updates_sub"))
+    group.add(window.cmd_row("flatpak.update-all", icon="folder-download-symbolic", suggested=True, button=T("action.update_all")))
+    group.add(window.arg_row("flatpak.update-app", placeholder=T("ph.app_id"), icon="software-update-available-symbolic"))
+    page.add(group)
+    return page
 
-    # ------------------------------------------------------------ mises à jour
-    updates = common.group(T("flatpak.g_updates"), T("flatpak.g_updates_sub"))
-    updates.add(window.cmd_row("flatpak.update-all", icon="folder-download-symbolic", suggested=True, button=T("action.update_all")))
-    updates.add(window.arg_row("flatpak.update-app", placeholder=T("ph.app_id"), icon="software-update-available-symbolic"))
-    page.add(updates)
 
-    # ---------------------------------------------------------------- installer
-    install = common.group(T("flatpak.g_install"), T("flatpak.g_install_sub"))
-    install.add(_install_row(window))
-    install.add(window.file_row("flatpak.install-file", param="path", patterns=["*.flatpak", "*.flatpakref"], icon="document-open-symbolic"))
-    install.add(window.cmd_row("repo.flatpak-add-flathub", icon="network-server-symbolic", refresh=False))
-    page.add(install)
+def _install(window) -> Adw.PreferencesPage:
+    page = common.preferences_page()
+    group = common.group(T("flatpak.g_install"), T("flatpak.g_install_sub"))
+    group.add(_install_row(window))
+    group.add(window.file_row("flatpak.install-file", param="path", patterns=["*.flatpak", "*.flatpakref"], icon="document-open-symbolic"))
+    group.add(window.cmd_row("repo.flatpak-add-flathub", icon="network-server-symbolic", refresh=False))
+    page.add(group)
+    return page
 
-    # ------------------------------------------------------------- désinstaller
-    remove = common.group(T("flatpak.g_remove"), T("flatpak.g_remove_sub"))
-    remove.add(
+
+def _remove(window) -> Adw.PreferencesPage:
+    page = common.preferences_page()
+    group = common.group(T("flatpak.g_remove"), T("flatpak.g_remove_sub"))
+    group.add(
         window.arg_row(
             "flatpak.uninstall",
             placeholder=T("ph.app_id"),
@@ -82,7 +84,7 @@ def build(window) -> Adw.NavigationPage:
             button=T("action.uninstall"),
         )
     )
-    remove.add(
+    group.add(
         window.arg_row(
             "flatpak.uninstall-data",
             placeholder=T("ph.app_id"),
@@ -91,17 +93,20 @@ def build(window) -> Adw.NavigationPage:
             button=T("action.uninstall"),
         )
     )
-    remove.add(window.cmd_row("flatpak.uninstall-unused", icon="edit-clear-all-symbolic", confirm=True))
-    remove.add(window.cmd_row("flatpak.uninstall-all", icon="edit-clear-all-symbolic", destructive=True, confirm=True))
-    page.add(remove)
+    group.add(window.cmd_row("flatpak.uninstall-unused", icon="edit-clear-all-symbolic", confirm=True))
+    group.add(window.cmd_row("flatpak.uninstall-all", icon="edit-clear-all-symbolic", destructive=True, confirm=True))
+    page.add(group)
+    return page
 
-    # ------------------------------------------------------------ lister / infos
-    listing = common.group(T("flatpak.g_list"), T("flatpak.g_list_sub"))
-    listing.add(window.cmd_row("flatpak.list-apps", icon="view-list-symbolic"))
-    listing.add(window.cmd_row("flatpak.list-all", icon="view-list-symbolic"))
-    listing.add(window.arg_row("flatpak.info", placeholder=T("ph.app_id"), icon="dialog-information-symbolic"))
-    listing.add(window.arg_row("flatpak.info-permissions", placeholder=T("ph.app_id"), icon="security-high-symbolic"))
-    listing.add(
+
+def _listing(window) -> Adw.PreferencesPage:
+    page = common.preferences_page()
+    group = common.group(T("flatpak.g_list"), T("flatpak.g_list_sub"))
+    group.add(window.cmd_row("flatpak.list-apps", icon="view-list-symbolic"))
+    group.add(window.cmd_row("flatpak.list-all", icon="view-list-symbolic"))
+    group.add(window.arg_row("flatpak.info", placeholder=T("ph.app_id"), icon="dialog-information-symbolic"))
+    group.add(window.arg_row("flatpak.info-permissions", placeholder=T("ph.app_id"), icon="security-high-symbolic"))
+    group.add(
         window.arg_row(
             "flatpak.run",
             placeholder=T("ph.app_id"),
@@ -110,12 +115,15 @@ def build(window) -> Adw.NavigationPage:
             button=T("action.launch"),
         )
     )
-    listing.add(window.arg_row("flatpak.kill", placeholder=T("ph.app_id"), icon="process-stop-symbolic"))
-    page.add(listing)
+    group.add(window.arg_row("flatpak.kill", placeholder=T("ph.app_id"), icon="process-stop-symbolic"))
+    page.add(group)
+    return page
 
-    # ---------------------------------------------------------------- rechercher
-    search = common.group(T("flatpak.g_search"), T("flatpak.g_search_sub"))
-    search.add(
+
+def _search(window) -> Adw.PreferencesPage:
+    page = common.preferences_page()
+    group = common.group(T("flatpak.g_search"), T("flatpak.g_search_sub"))
+    group.add(
         window.arg_row(
             "flatpak.search",
             placeholder=T("ph.search_term"),
@@ -125,7 +133,7 @@ def build(window) -> Adw.NavigationPage:
             width_chars=24,
         )
     )
-    search.add(
+    group.add(
         common.row(
             T("apps.tile_search_title"),
             T("apps.tile_search_sub"),
@@ -134,14 +142,37 @@ def build(window) -> Adw.NavigationPage:
             callback=lambda: window.select_section("apps"),
         )
     )
-    page.add(search)
+    page.add(group)
+    return page
 
-    # ------------------------------------------------------------------ entretien
-    maintenance = common.group(T("flatpak.g_maintenance"), T("flatpak.g_maintenance_sub"))
-    maintenance.add(window.cmd_row("flatpak.repair-user", icon="emblem-system-symbolic"))
-    maintenance.add(window.cmd_row("flatpak.repair-system", icon="emblem-system-symbolic", confirm=True))
-    maintenance.add(window.cmd_row("flatpak.update-appstream", icon="view-refresh-symbolic"))
-    maintenance.add(window.cmd_row("flatpak.history", icon="document-open-recent-symbolic"))
-    page.add(maintenance)
 
-    return common.page(window, T("section.flatpak"), page, T("flatpak.subtitle"))
+def _maintenance(window) -> Adw.PreferencesPage:
+    page = common.preferences_page()
+    group = common.group(T("flatpak.g_maintenance"), T("flatpak.g_maintenance_sub"))
+    group.add(window.cmd_row("flatpak.repair-user", icon="emblem-system-symbolic"))
+    group.add(window.cmd_row("flatpak.repair-system", icon="emblem-system-symbolic", confirm=True))
+    group.add(window.cmd_row("flatpak.update-appstream", icon="view-refresh-symbolic"))
+    group.add(window.cmd_row("flatpak.history", icon="document-open-recent-symbolic"))
+    page.add(group)
+    return page
+
+
+CATEGORIES: tuple[tuple[str, str, str, object], ...] = (
+    ("software-update-available-symbolic", "flatpak.g_updates", "flatpak.g_updates_sub", _updates),
+    ("list-add-symbolic", "flatpak.g_install", "flatpak.g_install_sub", _install),
+    ("user-trash-symbolic", "flatpak.g_remove", "flatpak.g_remove_sub", _remove),
+    ("view-list-symbolic", "flatpak.g_list", "flatpak.g_list_sub", _listing),
+    ("system-search-symbolic", "flatpak.g_search", "flatpak.g_search_sub", _search),
+    ("emblem-system-symbolic", "flatpak.g_maintenance", "flatpak.g_maintenance_sub", _maintenance),
+)
+
+
+def build(window) -> Adw.NavigationPage:
+    cards = []
+    for icon, title_key, sub_key, builder in CATEGORIES:
+        def open_page(builder=builder, title_key=title_key, sub_key=sub_key) -> None:
+            window.nav.push(common.subpage(window, T(title_key), T("section.flatpak"), builder(window)))
+
+        cards.append((icon, T(title_key), T(sub_key), open_page))
+    notices = [] if has_tool("flatpak") else [missing_notice("flatpak", "Flatpak")]
+    return common.hub_page(window, T("section.flatpak"), T("flatpak.subtitle"), T("hub.intro"), cards, notices)
