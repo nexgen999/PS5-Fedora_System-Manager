@@ -1,5 +1,13 @@
 # Release notes
 
+## 0.3.1 - 2026-12-20
+
+### Clean install and uninstall
+
+- **Minimal install**: `install.sh` copies only the files the application needs (launcher, `sysm/` code, `langs/` translations, icons, `version.txt`, `install.sh`, release notes). README, COMMANDS.md, LICENSE, `docs/` and `tools/` are no longer installed.
+- **Uninstall**: also removes the vector icon (`scalable/apps/ps5-system-manager.svg`) and the menu shortcut; tells the user that settings and AppImages are kept. From the application, the window closes after uninstalling.
+- **README**: robust install command (download into `/tmp`, `curl -fL`) and uninstall command `/opt/ps5-system-manager/app/install.sh --uninstall`.
+
 ## 0.3.0 - 2026-12-20
 
 ### Filters, icons, repositories and automatic updates
