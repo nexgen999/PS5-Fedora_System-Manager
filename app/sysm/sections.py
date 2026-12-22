@@ -18,7 +18,6 @@ SECTIONS: tuple[Section, ...] = (
     Section("apps", "section.apps", "system-search-symbolic", 1),
     Section("dnf", "section.dnf", "system-software-install-symbolic", 2),
     Section("flatpak", "section.flatpak", "application-x-addon-symbolic", 2),
-    Section("pacman", "section.pacman", "system-run-symbolic", 2),
     Section("repos", "section.repos", "network-server-symbolic", 2),
     Section("appimage", "section.appimage", "folder-download-symbolic", 2),
     Section("system", "section.system", "emblem-system-symbolic", 2),

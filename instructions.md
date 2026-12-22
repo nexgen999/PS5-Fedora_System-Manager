@@ -3,17 +3,17 @@
 Ce fichier garde les consignes et les informations du projet. **À lire avant toute
 modification et à mettre à jour quand le projet change.**
 
-Dernière mise à jour : 2026-12-20 — version 0.1.0.
+Dernière mise à jour : 2026-12-22 — version 0.5.9.
 
 ## 1. Objectif
 
 Application graphique **GTK 4 / Libadwaita** (Python, PyGObject) qui permet à un
-débutant de gérer tout un système Fedora (et Pacman pour Arch) :
+débutant de gérer tout un système Fedora :
 
 - Accueil sur le modèle de **PS5 Fedora - Gaming Center** (bandeau logo/nom/version,
   onglets Informations / Mises à jour / Réglages, changelog, mise à jour de l'app).
 - Recherche d'applications en **tuiles** avec **page dédiée** par application.
-- Modules distincts : **DNF, Flatpak, Pacman, Dépôts, AppImage, Système**.
+- Modules distincts : **DNF, Flatpak, Dépôts, AppImage, Système**.
 - **Terminal** à droite, repliable, qui montre les commandes et leur sortie.
 - **Français + anglais**, d'autres langues ajoutées plus tard.
 - Logo **Fedora** comme icône de l'application et du dépôt.
@@ -47,7 +47,7 @@ app/
                             (cmd_row, arg_row, file_row), réglages, mise à jour
     catalog.py              catalogue des commandes (source unique de vérité)
     runner.py               Journal + Runner : exécution, pkexec, capture, write root
-    packages.py             DNF/Flatpak/Pacman : installés, recherche, parsing,
+    packages.py             DNF/Flatpak : installés, recherche, parsing,
                             dépôts RPM (.repo) et remotes Flatpak
     appimage.py             scan ~/Applications, noms, tailles, raccourcis, ELF
     net.py                  fetch texte/JSON, download avec progression
@@ -63,7 +63,7 @@ app/
       home.py               accueil (3 onglets)
       apps.py               recherche unifiée en tuiles (AppsView)
       detail.py             fiche d'une application (Pkg)
-      dnf.py, flatpak.py, pacman.py
+      dnf.py, flatpak.py
       repos.py              dépôts RPM + Flatpak (activation, ajout, suppression)
       appimage.py           liste + fiche AppImage (build, build_detail)
       system.py             maintenance système (infos, services, journal, etc.)
@@ -168,7 +168,7 @@ appeler `set_use_markup(False)` avant `set_title`/`set_subtitle` (les URL contie
 
 ## 7. Lancement et tests de développement
 
-Options : `--version`, `--page <home|apps|dnf|flatpak|pacman|repos|appimage|system|about>`.
+Options : `--version`, `--page <home|apps|dnf|flatpak|repos|appimage|system|about>`.
 
 Variables d'environnement (développement / tests uniquement) :
 
@@ -197,16 +197,15 @@ libadwaita 1.5, `dnf` et `flatpak` simulés par des scripts de test, `PS5SM_ELEV
 pages Accueil (3 onglets), Applications (recherche `firefox`), DNF, Flatpak, Dépôts,
 AppImage, Système, À propos, changelog, fiche d'application (installation `dnf` avec
 sortie dans le terminal), fiche AppImage, terminal replié. **Pas testé sur une vraie
-Fedora 45** : les vrais `pkexec`, `dnf5`, `flatpak`, `pacman`, `systemctl`,
+Fedora 45** : les vrais `pkexec`, `dnf5`, `flatpak`, `systemctl`,
 `firewall-cmd`, `fwupdmgr` restent à valider sur la machine cible.
 
 ## 8. État d'avancement
 
 - [x] Accueil (modèle Gaming Center) : version, mise à jour de l'app, changelog, réglages, désinstallation.
-- [x] Applications : recherche unifiée DNF / Flatpak / Pacman en tuiles + fiche dédiée.
+- [x] Applications : recherche unifiée DNF / Flatpak en tuiles + fiche dédiée.
 - [x] DNF : 27 commandes (mises à jour, installer, désinstaller, rechercher, historique, nettoyage).
 - [x] Flatpak : 19 commandes.
-- [x] Pacman : 20 commandes (page prête, inactive sans l'outil).
 - [x] Dépôts : RPM (liste, activer/désactiver, ajouter URL/manuel, supprimer) et Flatpak (liste, activer/désactiver, ajouter, supprimer).
 - [x] AppImage : fichier local, lien de téléchargement, tuiles, fiche, raccourci, suppression.
 - [x] Système : infos, services, journal, pare-feu, date/heure, nettoyage, noyau/micrologiciel, RPM.
@@ -221,7 +220,7 @@ Fedora 45** : les vrais `pkexec`, `dnf5`, `flatpak`, `pacman`, `systemctl`,
 ## 9. Journal des décisions
 
 - **2026-12-20** — Création du projet, version 0.1.0. Recherche par vraies commandes
-  (`dnf search`, `flatpak search`, `pacman -Ss`) analysées puis affichées en tuiles.
+  (`dnf search`, `flatpak search`) analysées puis affichées en tuiles.
   Les commandes en lecture seule tournent sans root ; seules celles qui modifient le
   système utilisent `pkexec` (affiché `sudo`). Flatpak gère son autorisation lui-même.
   Icône générée depuis le logo Fedora officiel (Wikimedia Commons) sur un carré arrondi clair.

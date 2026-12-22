@@ -18,16 +18,15 @@ Conventions :
 
 - [DNF](#dnf) — 27 commande(s)
 - [Flatpak](#flatpak) — 19 commande(s)
-- [Pacman](#pacman) — 20 commande(s)
 - [Dépôts](#depôts) — 14 commande(s)
 - [AppImage](#appimage) — 3 commande(s)
 - [Système](#systeme) — 28 commande(s)
 - [RPM](#rpm) — 8 commande(s)
-- [Total](#total) — 119 commande(s)
+- [Total](#total) — 99 commande(s)
 
 ## Total
 
-**119 commandes** réparties dans 7 modules.
+**99 commandes** réparties dans 6 modules.
 
 ## DNF
 
@@ -139,54 +138,6 @@ Conventions :
 | `flatpak repair` | Réparer l'installation Flatpak du système | Outil requis : `flatpak` |
 | `flatpak update --appstream -y` | Actualiser les métadonnées du magasin (appstream) | Outil requis : `flatpak` |
 | `flatpak history` | Afficher l'historique des opérations Flatpak | Outil requis : `flatpak` |
-
-
-## Pacman
-
-### Mises à jour
-
-| Commande | Rôle | Note |
-| --- | --- | --- |
-| `sudo pacman -Syu --noconfirm` | Mettre à jour tout le système (synchroniser + mise à jour) | Outil requis : `pacman` |
-| `sudo pacman -Sy` | Synchroniser seulement les bases de paquets | À éviter seul : préfère « -Syu » pour ne pas casser les dépendances. Outil requis : `pacman` |
-| `pacman -Qu` | Lister les paquets à mettre à jour | Outil requis : `pacman` |
-| `sudo pacman -Su --noconfirm` | Mettre à jour les paquets installés | Outil requis : `pacman` |
-
-### Installer
-
-| Commande | Rôle | Note |
-| --- | --- | --- |
-| `sudo pacman -S --noconfirm {args}` | Installer un paquet | Outil requis : `pacman` |
-| `sudo pacman -U --noconfirm {path}` | Installer un paquet local (.pkg.tar.zst) | Outil requis : `pacman` |
-| `sudo pacman -Sw --noconfirm {args}` | Télécharger un paquet sans l'installer | Outil requis : `pacman` |
-
-### Désinstaller
-
-| Commande | Rôle | Note |
-| --- | --- | --- |
-| `sudo pacman -R --noconfirm {args}` | Désinstaller un paquet | Outil requis : `pacman` |
-| `sudo pacman -Rns --noconfirm {args}` | Désinstaller un paquet et ses dépendances inutiles | Outil requis : `pacman` |
-| `sudo sh -c pacman -Qtdq \| pacman -Rns --noconfirm -` | Supprimer les paquets orphelins | Outil requis : `pacman` |
-
-### Rechercher et informations
-
-| Commande | Rôle | Note |
-| --- | --- | --- |
-| `pacman -Ss {args}` | Rechercher un paquet | Outil requis : `pacman` |
-| `pacman -Qs {args}` | Rechercher parmi les paquets installés | Outil requis : `pacman` |
-| `pacman -Q` | Lister les paquets installés | Outil requis : `pacman` |
-| `pacman -Qe` | Lister les paquets installés volontairement | Outil requis : `pacman` |
-| `pacman -Qi {args}` | Afficher la fiche d'un paquet | Outil requis : `pacman` |
-| `pacman -Ql {args}` | Lister les fichiers d'un paquet | Outil requis : `pacman` |
-| `pacman -Qo {args}` | Trouver le paquet qui possède un fichier | Outil requis : `pacman` |
-
-### Nettoyage
-
-| Commande | Rôle | Note |
-| --- | --- | --- |
-| `sudo pacman -Sc --noconfirm` | Nettoyer le cache des paquets non installés | Outil requis : `pacman` |
-| `sudo pacman -Scc --noconfirm` | Vider tout le cache des paquets | Outil requis : `pacman` |
-| `pacman -Dk` | Vérifier la cohérence de la base locale | Outil requis : `pacman` |
 
 
 ## Dépôts
@@ -328,7 +279,6 @@ Ces commandes existent mais n'ont pas été ajoutées pour rester simple et sûr
 - **DNF** — `dnf system-upgrade` (passage de version Fedora) : réservé à une opération majeure, à faire avec la documentation officielle.
 - **DNF** — `dnf mark install/uninstall`, `dnf versionlock`, `dnf repoquery --whatrequires` : utilitaires avancés, ajoutables plus tard.
 - **Flatpak** — `flatpak override` (permissions fines), `flatpak create-usb`, `flatpak build-*` : pour utilisateurs avancés.
-- **Pacman** — `pacman-key`, `makepkg`, `reflector` : spécifiques à Arch, hors périmètre Fedora.
 - **Système** — GRUB/BLS (`grub2-mkconfig`), gestion des utilisateurs (`useradd`, `passwd`), NetworkManager (`nmcli`), imprimantes (`lpadmin`), Bluetooth (`bluetoothctl`), Snapshots Btrfs/Snapper : à ajouter si besoin.
 - **Système** — `rpm --import` de clés GPG et `rpm -e` (désinstallation forcée) : préférer `dnf` pour garder la base cohérente.
 

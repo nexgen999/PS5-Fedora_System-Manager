@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.5.9 - 2026-12-22
+
+### Retrait de Pacman
+
+- **Pacman retiré** : la page, ses 20 commandes, la recherche unifiée, la fiche d'application, l'état du système, les réglages et les traductions ne parlent plus de Pacman.
+- L'application gère maintenant **DNF** et **Flatpak** uniquement.
+
 ## 0.5.8 - 2026-12-20
 
 ### Protection des paquets RPM vitaux de Fedora

@@ -20,7 +20,6 @@ SOURCE_KEYS = {
     "dnf": "source.dnf",
     "rpm": "source.rpm",
     "flatpak": "source.flatpak",
-    "pacman": "source.pacman",
     "appimage": "source.appimage",
 }
 

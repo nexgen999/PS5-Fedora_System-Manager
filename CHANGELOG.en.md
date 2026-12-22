@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.5.9 - 2026-12-22
+
+### Pacman removed
+
+- **Pacman removed**: the page, its 20 commands, the unified search, the application page, the system state, the settings and the translations no longer mention Pacman.
+- The application now handles **DNF** and **Flatpak** only.
+
 ## 0.5.8 - 2026-12-20
 
 ### Protection of vital Fedora RPM packages

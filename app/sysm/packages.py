@@ -1,8 +1,8 @@
-"""Requêtes sur les gestionnaires de paquets (DNF, Flatpak, Pacman) et dépôts.
+"""Requêtes sur les gestionnaires de paquets (DNF, Flatpak) et dépôts.
 
 Tout passe par ``Runner.capture`` : aucune sortie n'est envoyée au terminal.
 Les sorties sont analysées avec des expressions régulières tolérantes pour
-rester compatibles dnf4 / dnf5, flatpak et pacman.
+rester compatibles dnf4 / dnf5 et flatpak.
 """
 
 from __future__ import annotations
@@ -19,14 +19,13 @@ ARCH_SUFFIX = re.compile(
 )
 SECTION_RE = re.compile(r"^\s*\[([^\]]+)\]\s*$")
 DNF_ENTRY_RE = re.compile(r"^(\S+)\s+:\s+(.*)$")
-PACMAN_ENTRY_RE = re.compile(r"^(\S+)/(\S+)\s+(\S+)\s*(.*)$")
 
 
 @dataclass
 class Pkg:
     """Application ou paquet trouvé par la recherche unifiée."""
 
-    source: str  # "dnf", "flatpak" ou "pacman"
+    source: str  # "dnf" ou "flatpak"
     name: str
     ident: str = ""
     summary: str = ""
@@ -111,7 +110,7 @@ def owner_rpm(runner: Runner, pkg: Pkg) -> str:
 
 
 def installed_version(runner: Runner, pkg: Pkg) -> str:
-    """Version installee du paquet (RPM, Flatpak, Pacman), ou ``pkg.version``."""
+    """Version installee du paquet (RPM, Flatpak), ou ``pkg.version``."""
     source = pkg.source
     ident = pkg.ident or pkg.name
     if source == "rpm":
@@ -136,12 +135,6 @@ def installed_version(runner: Runner, pkg: Pkg) -> str:
             for line in out.splitlines():
                 if line.strip().lower().startswith("version:"):
                     return line.split(":", 1)[1].strip()
-        return pkg.version
-    if source == "pacman":
-        ok, out = runner.capture(["pacman", "-Q", ident])
-        parts = out.split()
-        if ok and len(parts) > 1:
-            return parts[1]
         return pkg.version
     return pkg.version
 
@@ -358,25 +351,6 @@ def installed_dnf_pkgs(runner: Runner, term: str = "") -> list[Pkg]:
     return pkgs
 
 
-def parse_pacman_installed(output: str) -> list[Pkg]:
-    """Analyse ``pacman -Q`` : « nom version » par ligne."""
-    pkgs: list[Pkg] = []
-    for raw in output.splitlines():
-        parts = raw.split()
-        if len(parts) < 2:
-            continue
-        name, version = parts[0], parts[1]
-        pkgs.append(Pkg("pacman", name, ident=name, installed=True, version=version))
-    return sorted(pkgs, key=lambda pkg: pkg.name.lower())
-
-
-def pacman_installed_pkgs(runner: Runner) -> list[Pkg]:
-    ok, out = runner.capture(["pacman", "-Q"])
-    if not out.strip():
-        return []
-    return parse_pacman_installed(out)
-
-
 # ------------------------------------------------------- paquets installés
 
 
@@ -414,22 +388,12 @@ def flatpak_installed(runner: Runner) -> dict[str, dict[str, str]]:
     return found
 
 
-def pacman_installed(runner: Runner) -> set[str]:
-    ok, out = runner.capture(["pacman", "-Qq"])
-    if not ok:
-        return set()
-    return {line.strip() for line in out.splitlines() if line.strip()}
-
-
 def is_installed(runner: Runner, pkg: Pkg) -> bool:
     if pkg.source == "dnf":
         ok, _ = runner.capture(["rpm", "-q", pkg.ident])
         return ok
     if pkg.source == "flatpak":
         ok, _ = runner.capture(["flatpak", "info", pkg.ident])
-        return ok
-    if pkg.source == "pacman":
-        ok, _ = runner.capture(["pacman", "-Q", pkg.ident])
         return ok
     return pkg.installed
 
@@ -498,34 +462,6 @@ def parse_flatpak_search(output: str, installed_ids: set[str]) -> list[Pkg]:
     return pkgs
 
 
-def parse_pacman_search(output: str, installed: set[str]) -> list[Pkg]:
-    """Analyse la sortie de ``pacman -Ss``."""
-    pkgs: list[Pkg] = []
-    current: Pkg | None = None
-    for raw in output.splitlines():
-        if not raw.strip():
-            continue
-        if raw[0].isspace():
-            if current is not None:
-                current.summary = (current.summary + " " + raw.strip()).strip()
-            continue
-        match = PACMAN_ENTRY_RE.match(raw)
-        if not match:
-            current = None
-            continue
-        _repo, name, version, rest = match.groups()
-        current = Pkg(
-            "pacman",
-            name,
-            ident=name,
-            summary="",
-            installed=("[installed" in rest) or (name in installed),
-            version=version,
-        )
-        pkgs.append(current)
-    return pkgs
-
-
 def search_dnf(runner: Runner, term: str) -> list[Pkg]:
     ok, out = runner.capture(["dnf", "-q", "search", term])
     if not out.strip():
@@ -547,28 +483,14 @@ def search_flatpak(runner: Runner, term: str) -> list[Pkg]:
     return parse_flatpak_search(out, set(installed))
 
 
-def search_pacman(runner: Runner, term: str) -> list[Pkg]:
-    ok, out = runner.capture(["pacman", "-Ss", term])
-    if not out.strip():
-        return []
-    pkgs = parse_pacman_search(out, set())
-    if pkgs:
-        installed = pacman_installed(runner)
-        for pkg in pkgs:
-            pkg.installed = pkg.installed or pkg.ident in installed
-    return pkgs
-
-
 def search(runner: Runner, term: str, sources: tuple[str, ...], journal=None) -> list[Pkg]:
-    """Recherche unifiée : DNF, Flatpak et Pacman (seulement les outils présents)."""
+    """Recherche unifiée : DNF et Flatpak (seulement les outils présents)."""
     results: list[Pkg] = []
     for source in sources:
         if source == "dnf" and has_tool("dnf"):
             found = search_dnf(runner, term)
         elif source == "flatpak" and has_tool("flatpak"):
             found = search_flatpak(runner, term)
-        elif source == "pacman" and has_tool("pacman"):
-            found = search_pacman(runner, term)
         else:
             continue
         if journal is not None:

@@ -46,13 +46,13 @@ class SystemManagerApplication(Adw.Application):
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog=paths.APP_SLUG,
-        description="Gérer tout le système Fedora : DNF, Flatpak, Pacman, dépôts, AppImages et maintenance.",
+        description="Gérer tout le système Fedora : DNF, Flatpak, dépôts, AppImages et maintenance.",
     )
     parser.add_argument("--version", action="store_true", help="affiche la version et quitte")
     parser.add_argument(
         "--page",
         default=os.environ.get("PS5SM_PAGE", ""),
-        help="page à ouvrir au démarrage (home, apps, dnf, flatpak, pacman, repos, appimage, system, about)",
+        help="page à ouvrir au démarrage (home, apps, dnf, flatpak, repos, appimage, system, about)",
     )
     args, remaining = parser.parse_known_args(argv)
 

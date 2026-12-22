@@ -1,8 +1,8 @@
-"""Applications : recherche unifiée (DNF, Flatpak, Pacman) en tuiles.
+"""Applications : recherche unifiée (DNF, Flatpak) en tuiles.
 
-La recherche lance les vraies commandes (``dnf search``, ``flatpak search``,
-``pacman -Ss``) dans le terminal, analyse la sortie et affiche les résultats
-sous forme de tuiles. Un clic sur une tuile ouvre la fiche de l'application.
+La recherche lance les vraies commandes (``dnf search``, ``flatpak search``)
+dans le terminal, analyse la sortie et affiche les résultats sous forme de
+tuiles. Un clic sur une tuile ouvre la fiche de l'application.
 """
 
 from __future__ import annotations
@@ -20,11 +20,10 @@ from ..packages import Pkg  # noqa: E402
 from ..runner import has_tool  # noqa: E402
 from . import common  # noqa: E402
 
-SOURCE_ORDER = ("dnf", "flatpak", "pacman")
+SOURCE_ORDER = ("dnf", "flatpak")
 SOURCE_ICONS = {
     "dnf": "system-software-install-symbolic",
     "flatpak": "application-x-addon-symbolic",
-    "pacman": "system-run-symbolic",
 }
 
 
@@ -302,7 +301,7 @@ class AppsView:
         name.set_ellipsize(Pango.EllipsizeMode.END)
         text.append(name)
         # Résumé : la description si elle existe, sinon rien (l'identifiant est
-        # déjà affiché en dessous pour Flatpak et Pacman).
+        # déjà affiché en dessous pour Flatpak).
         summary_text = pkg.summary if pkg.summary and pkg.summary != pkg.ident else ""
         if not summary_text and pkg.source == "dnf":
             summary_text = pkg.ident
@@ -315,8 +314,6 @@ class AppsView:
         meta_text = ""
         if pkg.source == "flatpak":
             meta_text = pkg.ident
-        elif pkg.source == "pacman":
-            meta_text = f"{pkg.ident} · {pkg.version}" if pkg.version else pkg.ident
         if meta_text:
             meta = Gtk.Label(label=meta_text, xalign=0)
             meta.add_css_class("caption")

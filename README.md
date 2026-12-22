@@ -5,12 +5,12 @@
 <h1 align="center">PS5 Fedora - System Manager</h1>
 
 <p align="center">
-  <b>Toute la maintenance de Fedora dans une seule fenêtre : DNF, Flatpak, Pacman, dépôts, AppImages et système.</b><br>
+  <b>Toute la maintenance de Fedora dans une seule fenêtre : DNF, Flatpak, dépôts, AppImages et système.</b><br>
   Une interface graphique GTK4 / Libadwaita pensée pour les débutants : des boutons simples, des tuiles, un terminal intégré.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.5.8-3C6EB4" alt="Version 0.5.8">
+  <img src="https://img.shields.io/badge/version-0.5.9-3C6EB4" alt="Version 0.5.9">
   <img src="https://img.shields.io/badge/Fedora-45-51A2DA?logo=fedora&logoColor=white" alt="Fedora 45">
   <img src="https://img.shields.io/badge/GTK4-Libadwaita-4A86CF" alt="GTK4 et Libadwaita">
   <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python">
@@ -24,7 +24,7 @@
 **PS5 Fedora - System Manager** est la petite sœur de *PS5 Fedora - Gaming Center* : même
 langage visuel, même page d'accueil, mais elle s'occupe de **tout le système** et plus
 seulement du jeu. Elle pilote les vrais outils de Fedora (`dnf`, `flatpak`, `rpm`,
-`systemctl`, `firewall-cmd`, `fwupd`…) et de quoi gérer aussi une machine Arch (`pacman`).
+`systemctl`, `firewall-cmd`, `fwupd`…).
 
 Tout ce que fait l'application est visible : chaque bouton affiche la commande exacte
 qu'il lance (par exemple `sudo dnf install -y htop`) et son résultat s'affiche dans le
@@ -63,7 +63,7 @@ terminal, à droite.
   des nouveautés (**changelog**), lien vers le dépôt, désinstallation.
 - Après une mise à jour réussie, l'application se ferme et redémarre seule avec la
   nouvelle version.
-- État du système : version de Fedora, noyau, présence de DNF, Flatpak et Pacman.
+- État du système : version de Fedora, noyau, présence de DNF et Flatpak.
 - Réglages : thème (**Clair** et **Sombre** forcent le mode même si le bureau est dans
   l'autre thème, **Système** suit le bureau), couleur d'accentuation, animations,
   **densité** (Confortable / Compact), langue, terminal ouvert au lancement,
@@ -71,13 +71,13 @@ terminal, à droite.
 
 ### Applications : recherche en tuiles
 
-- Tape un nom, appuie sur Entrée : l'application lance `dnf search`, `flatpak search`
-  et `pacman -Ss` en même temps et affiche les résultats en **tuiles**.
-- Filtres par source (Toutes, DNF, Flathub, Pacman), pastille « Installé ».
+- Tape un nom, appuie sur Entrée : l'application lance `dnf search` et `flatpak search`
+  en même temps et affiche les résultats en **tuiles**.
+- Filtres par source (Toutes, DNF, Flathub), pastille « Installé ».
 - Un clic sur une tuile ouvre sa **page dédiée** :
   - un **bandeau** gris avec l'icône, le nom, la description et les pastilles source,
     état (**Installé** en vert / **Non installé**) et **numéro de version** réel
-    (`rpm -q`, `flatpak info` ou `pacman -Q`) ;
+    (`rpm -q` ou `flatpak info`) ;
   - la partie **Gérer l'application** : installer, lancer, mettre à jour, désinstaller,
     fiche, fichiers. Les actions s'adaptent à l'état (pas de bouton Installer si
     l'application est déjà installée) ;
@@ -117,20 +117,6 @@ terminal, à droite.
   **Installé** ou bouton **Installer**.
 - Fiche, permissions, lancement, arrêt.
 - Entretien : réparation (utilisateur / système), métadonnées appstream, historique.
-
-### Pacman
-
-- Mises à jour : liste des paquets à mettre à jour, `-Syu`, `-Su`, `-Sy`.
-- Installer : `-S`, paquet local `-U`, téléchargement seul `-Sw`.
-- Désinstaller : `-R`, `-Rns`, orphelins.
-- **Rechercher un paquet** : liste visuelle (`pacman -Ss`) avec bouton **Installer**
-  ou pastille **Installé**.
-- **Paquets installés** : liste visuelle (`pacman -Q`) avec bouton supprimer.
-- Autres : `-Qs`, `-Qe`, `-Qi`, `-Ql`, `-Qo`.
-- Nettoyage : `-Sc`, `-Scc`, vérification de la base.
-
-> Sur Fedora, Pacman n'est pas installé : la page reste visible avec un message clair
-> et des boutons inactifs. Elle devient pleinement fonctionnelle sur une machine Arch.
 
 ### Dépôts
 
@@ -203,7 +189,7 @@ terminal, à droite.
   thème. Le mode Système suit le bureau.
 - Couleur d'accentuation, animations, densité compacte.
 - Fil d'Ariane (« DNF › Groupes de paquets ») en haut des sous-pages, champ de filtre
-  sur les listes installées Flatpak et Pacman, bouton **Pourquoi ?** sur les bandeaux
+  sur les listes installées Flatpak, bouton **Pourquoi ?** sur les bandeaux
   d'outil manquant.
 - Icônes : toutes les icônes viennent du thème standard (Adwaita), sans fond bleu
   autour des icônes des menus.
@@ -213,7 +199,7 @@ terminal, à droite.
 ### Prérequis
 
 - Fedora 40 ou plus récent (Fedora 45 recommandé), avec `dnf` (dnf5 sur Fedora 41+).
-  Optionnel : `flatpak`, `pacman` (systèmes Arch), `polkit` (`pkexec`), `curl`.
+  Optionnel : `flatpak`, `polkit` (`pkexec`), `curl`.
 - Python 3.10+ avec PyGObject, GTK 4 et Libadwaita (installés par `install.sh` si besoin).
 
 ### Depuis le dépôt Git
@@ -269,7 +255,7 @@ ou **Accueil → Informations → Désinstaller System Manager**.
 
 | Document | Contenu |
 | --- | --- |
-| [`COMMANDS.md`](COMMANDS.md) | **Toutes les commandes** par module et par groupe (118 commandes), généré depuis le catalogue. |
+| [`COMMANDS.md`](COMMANDS.md) | **Toutes les commandes** par module et par groupe (99 commandes), généré depuis le catalogue. |
 | [`instructions.md`](instructions.md) | Consignes de développement, architecture, conventions, comment ajouter une commande, une page ou une langue. |
 | [`CHANGELOG.md`](CHANGELOG.md) / [`CHANGELOG.en.md`](CHANGELOG.en.md) | Journal des versions (affiché dans l'application). |
 
@@ -289,13 +275,13 @@ ou **Accueil → Informations → Désinstaller System Manager**.
 │       ├── window.py               # fenêtre, navigation, tâches, terminal
 │       ├── catalog.py              # catalogue des commandes (source de COMMANDS.md)
 │       ├── runner.py               # exécution (pkexec), journal, écriture root
-│       ├── packages.py             # requêtes DNF / Flatpak / Pacman, lecture des dépôts
+│       ├── packages.py             # requêtes DNF / Flatpak, lecture des dépôts
 │       ├── appimage.py             # AppImages : scan, téléchargement, raccourcis
 │       ├── appimage_sources.py     # dépôts d'AppImages (GitHub, GitLab, Forgejo, lien)
 │       ├── updater.py              # mise à jour de l'application
 │       ├── net.py                  # téléchargements avec progression
 │       ├── i18n.py, theme.py, paths.py, sections.py, changelog.py, terminal.py
-│       └── pages/                  # home, apps, detail, dnf, flatpak, pacman,
+│       └── pages/                  # home, apps, detail, dnf, flatpak,
 │                                   # repos, appimage, system, changelog, about, common
 ├── tools/gen_commands_doc.py       # génère COMMANDS.md depuis catalog.py
 ├── docs/screenshots/               # captures pour ce README

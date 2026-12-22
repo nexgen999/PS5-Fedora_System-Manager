@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT / "app"))
 
 from sysm import catalog  # noqa: E402
 
-MODULE_ORDER = ("dnf", "flatpak", "pacman", "repos", "appimage", "system", "rpm")
+MODULE_ORDER = ("dnf", "flatpak", "repos", "appimage", "system", "rpm")
 
 # Ordre d'affichage des groupes à l'intérieur d'un module (sinon ordre du catalogue).
 GROUP_ORDER = (
@@ -53,7 +53,6 @@ NOT_INCLUDED = [
             "utilitaires avancés, ajoutables plus tard."),
     ("Flatpak", "`flatpak override` (permissions fines), `flatpak create-usb`, "
                 "`flatpak build-*` : pour utilisateurs avancés."),
-    ("Pacman", "`pacman-key`, `makepkg`, `reflector` : spécifiques à Arch, hors périmètre Fedora."),
     ("Système", "GRUB/BLS (`grub2-mkconfig`), gestion des utilisateurs (`useradd`, `passwd`), "
                 "NetworkManager (`nmcli`), imprimantes (`lpadmin`), Bluetooth (`bluetoothctl`), "
                 "Snapshots Btrfs/Snapper : à ajouter si besoin."),

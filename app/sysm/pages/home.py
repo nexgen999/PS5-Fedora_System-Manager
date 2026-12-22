@@ -26,7 +26,7 @@ from . import common  # noqa: E402
 
 THEME_MODES = ("system", "light", "dark")
 DENSITIES = ("comfortable", "compact")
-TOOLS = ("dnf", "flatpak", "pacman")
+TOOLS = ("dnf", "flatpak")
 
 
 def _fmt_size(value: float) -> str:
@@ -193,8 +193,8 @@ def _information(window) -> Gtk.Widget:
     state.add(common.row(T("home.kernel"), platform.release(), "application-x-firmware-symbolic"))
     state.add(common.row(T("home.disk"), _disk_text(), "drive-harddisk-symbolic"))
     state.add(common.row(T("home.memory"), _memory_text(), "computer-symbolic"))
-    tool_icons = ("system-software-install-symbolic", "application-x-addon-symbolic", "system-run-symbolic")
-    for tool, key, icon in zip(TOOLS, ("tool.dnf", "tool.flatpak", "tool.pacman"), tool_icons):
+    tool_icons = ("system-software-install-symbolic", "application-x-addon-symbolic")
+    for tool, key, icon in zip(TOOLS, ("tool.dnf", "tool.flatpak"), tool_icons):
         installed = runner_module.has_tool(tool)
         row = common.row(T(key), T("tool.present") if installed else T("tool.absent"), icon)
         row.add_suffix(
@@ -373,7 +373,6 @@ def _updates(window) -> Gtk.Widget:
     system_group.add(window.cmd_row("dnf.upgrade-security", icon="security-high-symbolic"))
     system_group.add(window.cmd_row("dnf.upgrade-refresh", icon="view-refresh-symbolic"))
     system_group.add(window.cmd_row("flatpak.update-all", icon="application-x-addon-symbolic"))
-    system_group.add(window.cmd_row("pacman.sync-upgrade", icon="system-run-symbolic"))
     common.add(box, system_group)
     return box
 

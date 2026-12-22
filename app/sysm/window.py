@@ -292,7 +292,6 @@ class MainWindow(Adw.ApplicationWindow):
             dnf,
             flatpak,
             home,
-            pacman,
             repos,
             system,
         )
@@ -302,7 +301,6 @@ class MainWindow(Adw.ApplicationWindow):
             "apps": apps.build,
             "dnf": dnf.build,
             "flatpak": flatpak.build,
-            "pacman": pacman.build,
             "repos": repos.build,
             "appimage": appimage.build,
             "system": system.build,
@@ -953,7 +951,6 @@ ACTIVITY_PREFIXES = (
     "dnf.install", "dnf.reinstall", "dnf.remove", "dnf.upgrade", "dnf.downgrade", "dnf.autoremove",
     "dnf.distro-sync", "dnf.group-install", "dnf.group-remove",
     "flatpak.install", "flatpak.uninstall", "flatpak.update", "flatpak.repair", "flatpak.uninstall-unused",
-    "pacman.install", "pacman.remove", "pacman.sync-upgrade", "pacman.upgrade", "pacman.remove-deps",
     "appimage.remove", "appimage.chmod", "sys.kernel-install",
 )
 

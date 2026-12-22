@@ -176,22 +176,6 @@ def _action_rows(window, pkg: Pkg, installed: bool) -> list[Adw.ActionRow]:
         )
         rows.append(window.cmd_row("flatpak.info", fixed={"args": inst}, icon="dialog-information-symbolic"))
         rows.append(window.cmd_row("flatpak.info-permissions", fixed={"args": inst}, icon="security-high-symbolic"))
-    elif pkg.source == "pacman":
-        if not installed:
-            rows.append(
-                window.cmd_row(
-                    "pacman.install", fixed={"args": inst}, icon="list-add-symbolic", suggested=True,
-                    button=T("action.install"), refresh=True,
-                )
-            )
-        rows.append(
-            window.cmd_row(
-                "pacman.remove-deps", fixed={"args": inst}, icon="user-trash-symbolic", destructive=True,
-                confirm=True, button=T("action.uninstall"), refresh=True,
-            )
-        )
-        rows.append(window.cmd_row("pacman.info", fixed={"args": inst}, icon="dialog-information-symbolic"))
-        rows.append(window.cmd_row("pacman.files", fixed={"args": inst}, icon="text-x-generic-symbolic"))
     return rows
 
 
